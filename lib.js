@@ -62,5 +62,68 @@ function icsCalendar(name, events, stamp){
   L.push("END:VCALENDAR");
   return L.map(fold).join("\r\n")+"\r\n";
 }
-root.OXLIB = {parseBooking, icsCalendar, dates};
+// A calendar file (.ics, like a Blackboard or Google export) → events. Times are kept as the wall-clock
+// time written in the file: with TZID that is the school's own time zone, and a UTC "Z" time is NOT
+// converted (so it shows as UTC). VTIMEZONE blocks are ignored. All-day events have no time and an
+// inclusive end date (ICS stores the day after).
+function parseIcs(text){
+  const lines = String(text||"").replace(/\r\n?/g,"\n").replace(/\n[ \t]/g,"").split("\n");
+  const unesc = s => String(s||"").replace(/\\([nN,;\\])/g, (_,c)=>c==="n"||c==="N" ? "\n" : c);
+  const when = v => { const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(String(v||"").trim()); return m ? {d:`${m[1]}-${m[2]}-${m[3]}`, t:m[4]?`${m[4]}:${m[5]}`:""} : null; };
+  const out = []; let cur = null;
+  for (const ln of lines){
+    if (/^BEGIN:VEVENT\s*$/i.test(ln)){ cur = {}; continue; }
+    if (/^END:VEVENT\s*$/i.test(ln)){
+      if (cur && cur.s){
+        const s = cur.s, e = cur.e || s, allDay = !s.t;
+        let end = e.d; if (allDay && cur.e && end>s.d){ const x = new Date(Date.UTC(+end.slice(0,4), +end.slice(5,7)-1, +end.slice(8,10)-1)); end = x.toISOString().slice(0,10); }
+        out.push({uid:cur.uid||"", start:s.d, startTime:s.t, end:allDay?end:e.d, endTime:allDay?"":e.t, summary:cur.summary||"", description:cur.description||"", location:cur.location||""});
+      }
+      cur = null; continue;
+    }
+    if (!cur) continue;
+    const m = /^([A-Za-z0-9-]+)((?:;[^:]*)?):(.*)$/.exec(ln); if (!m) continue;
+    const k = m[1].toUpperCase(), v = m[3];
+    if (k==="DTSTART") cur.s = when(v); else if (k==="DTEND") cur.e = when(v);
+    else if (k==="UID") cur.uid = v.trim();
+    else if (k==="SUMMARY") cur.summary = unesc(v).trim();
+    else if (k==="DESCRIPTION") cur.description = unesc(v);
+    else if (k==="LOCATION") cur.location = unesc(v).trim();
+  }
+  return out;
+}
+const SMALL = new Set(["a","an","and","as","at","but","by","for","in","of","on","or","the","to","vs"]);
+const PLAIN3 = new Set(["new","law","art","sea","big","war","gas","oil","tax","day","way","use","law","ice","sun","men"]);
+function titleCase(s){
+  let first = true;
+  return String(s||"").replace(/\s+/g," ").trim().split(" ").map(w=>{
+    const afterBreak = first || /[:\-–]$/.test(w); const wasFirst = first; first = false;
+    const out = w.split("-").map((p,i)=>{
+      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) return p;
+      const bare = p.replace(/[^A-Za-z]/g,"").toLowerCase();
+      if (!bare) return p;
+      if (SMALL.has(bare) && !(wasFirst && i===0)) return p.toLowerCase();
+      if (p===p.toUpperCase() && bare.length<=3 && !SMALL.has(bare) && !PLAIN3.has(bare)) return p;
+      return p.charAt(0).toUpperCase()+p.slice(1).toLowerCase();
+    }).join("-");
+    if (/:$/.test(w)) first = true;
+    return out;
+  }).join(" ").replace(/:\s+([a-z])/g, (_,c)=>": "+c.toUpperCase());
+}
+// One event → a class: course, session numbers, mode, topic, professor, room, exam flag
+function icsClass(ev){
+  const sum = String(ev.summary||""), m = /\(\s*Ses(?:sions?|\.)?\s*([\d\s,\-–]+?)\s*\)/i.exec(sum);
+  const rest = (m ? sum.slice(m.index+m[0].length) : "").toLowerCase();
+  const course = titleCase((m ? sum.slice(0, m.index) : sum).replace(/\s+/g," ").trim());
+  const ses = m ? m[1].replace(/\s+/g,"").replace(/[–,]/g,"-") : "";
+  const all = (rest+" "+sum).toLowerCase();
+  const mode = /asynchronous|async/.test(all) ? "Async" : /online|virtual/.test(all) ? "Online" : /in[\s-]?person|on[\s-]?campus/.test(all) ? "In person" : "";
+  const desc = String(ev.description||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
+  const last = desc.length ? desc[desc.length-1] : "";
+  const prof = last.replace(/\s*\.?\s*ICALUID.*$/i,"").trim();
+  const topic = desc.slice(0, -1).join(" ").replace(/\s+/g," ").trim().slice(0,140);
+  const exam = /\b(mid-?term|final)\s+exam\b|\bexam\b|\bquiz\b/i.test(sum+" "+ev.description);
+  return {course, ses, mode, topic, prof, room:String(ev.location||"").trim(), exam};
+}
+root.OXLIB = {parseBooking, icsCalendar, dates, parseIcs, icsClass};
 })(typeof window!=="undefined" ? window : globalThis);

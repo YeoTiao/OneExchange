@@ -26,3 +26,29 @@ test("ics escapes and folds", () => {
   assert.match(s, /DTSTART;VALUE=DATE:20270212\r\n/);
   assert.ok(s.split("\r\n").every(l=>l.length<=75));
 });
+
+const {parseIcs, icsClass} = ctx.OXLIB;
+const SAMPLE = [
+  "BEGIN:VCALENDAR","BEGIN:VTIMEZONE","TZID:Europe/Madrid","BEGIN:STANDARD","DTSTART:19701025T030000","END:STANDARD","END:VTIMEZONE",
+  "BEGIN:VEVENT","UID:_bb-1","DTSTART;TZID=Europe/Madrid:20270112T093000","DTEND;TZID=Europe/Madrid:20270112T110000",
+  "SUMMARY:AFRICA & MIDDLE EAST: THE MIDDLE EAST (Ses. 11-12) Live in-person ","DESCRIPTION:Oil\\, trade\\; more\\nProf Ada Lovelace . ICALUID:abc","LOCATION:T-13.04 ","END:VEVENT",
+  "BEGIN:VEVENT","UID:_bb-2","DTSTART;TZID=Europe/Madrid:20270113T100000","DTEND;TZID=Europe/Madrid:20270113T11",
+  " 3000","SUMMARY:FINTECH AND DISRUPTION IN FINANCE (Ses. 12) Asynchronous ","DESCRIPTION:Prof Ada Lovelace . ICALUID:def","END:VEVENT",
+  "BEGIN:VEVENT","UID:_bb-3","DTSTART:20270114T080000Z","DTEND:20270114T090000Z","SUMMARY:MANAGING STRESS IN AN AI WORLD (Ses. 3) Live online","DESCRIPTION:MIDTERM EXAM\\nGrace Hopper . ICALUID:ghi","END:VEVENT",
+  "BEGIN:VEVENT","UID:holiday","DTSTART;VALUE=DATE:20270501","DTEND;VALUE=DATE:20270503","SUMMARY:Labour day","END:VEVENT","END:VCALENDAR"
+].join("\r\n");
+test("parseIcs reads events, unfolds and unescapes", () => {
+  const ev = parseIcs(SAMPLE);
+  assert.equal(ev.length, 4);
+  assert.deepEqual({...ev[0]}, {uid:"_bb-1", start:"2027-01-12", startTime:"09:30", end:"2027-01-12", endTime:"11:00", summary:"AFRICA & MIDDLE EAST: THE MIDDLE EAST (Ses. 11-12) Live in-person", description:"Oil, trade; more\nProf Ada Lovelace . ICALUID:abc", location:"T-13.04"});
+  assert.equal(ev[1].endTime, "11:30");
+  assert.equal(ev[2].startTime, "08:00");
+  assert.deepEqual([ev[3].start, ev[3].startTime, ev[3].end, ev[3].endTime], ["2027-05-01", "", "2027-05-02", ""]);
+});
+test("icsClass pulls out the course, session, mode, topic and professor", () => {
+  const ev = parseIcs(SAMPLE), a = icsClass(ev[0]), b = icsClass(ev[1]), c = icsClass(ev[2]);
+  assert.deepEqual({...a}, {course:"Africa & Middle East: The Middle East", ses:"11-12", mode:"In person", topic:"Oil, trade; more", prof:"Prof Ada Lovelace", room:"T-13.04", exam:false});
+  assert.equal(b.course, "Fintech and Disruption in Finance"); assert.equal(b.ses, "12"); assert.equal(b.mode, "Async"); assert.equal(b.topic, "");
+  assert.equal(c.course, "Managing Stress in an AI World"); assert.equal(c.mode, "Online"); assert.equal(c.exam, true); assert.equal(c.prof, "Grace Hopper");
+  assert.equal(icsClass({summary:"Dinner", description:"", location:""}).course, "Dinner");
+});
