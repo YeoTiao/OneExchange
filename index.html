@@ -152,6 +152,11 @@ html.snap #app.wrap{position:static;overflow:visible;height:auto}
 .w-chips .chip{display:inline-flex;gap:6px;align-items:center}
 .w-chips .chip svg{width:14px;height:14px}
 .w-chips .chip[aria-pressed="false"]{opacity:.55}
+.mode-legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.mode-legend button{display:flex;align-items:center;gap:14px;min-height:44px;padding:0 4px;background:none;border:0;border-radius:8px;color:var(--fg2);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s, transform .1s}
+.mode-legend button:active{transform:scale(.97)}
+.mode-legend button[aria-pressed="false"]{opacity:.35}
+.mode-legend .mode-sw{flex:none}
 select.w-trip{width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-height:44px}
 .sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px}
 .sum-grid .v{font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
