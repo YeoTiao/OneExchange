@@ -39,10 +39,13 @@ function cacheLocal(){ try { localStorage.setItem("xc.data", JSON.stringify(S));
 function loadLocal(){ try { const raw = localStorage.getItem("xc.data"); if (raw){ const d = JSON.parse(raw); merge(d); return true; } } catch(e){} return false; }
 function merge(d){ SECTIONS.forEach(k=>{ if (d && d[k] !== undefined) S[k] = k==="settings" ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), d[k]) : d[k]; }); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); }
 function save(...secs){ cacheLocal(); render(); cloudPush(secs.length?secs:SECTIONS); if (secs.some(k=>GS_SECS.includes(k))) gsSoon(); if (!secs.length || secs.some(k=>["trips","stops","deadlines","settings"].includes(k))) shSoon(); }
+// One-time repair: exams could be ticked off before; they never should be. Idempotent.
+function repairExamDone(){ let n = 0; S.deadlines.forEach(d=>{ if (d.kind==="Exam" && d.done){ d.done = false; n++; } }); return n>0; }
 async function initStore(){
   // Android can hold the screen upright; iPhone refuses, and index.html shows a note when it is turned
   try { screen.orientation.lock("portrait").catch(()=>{}); } catch(e){}
   loadLocal();
+  if (repairExamDone()) save("deadlines");
   render();
   initFirebase();
   gsSync(false);
@@ -190,7 +193,7 @@ function keepOrder(old, next){ const pos = new Map((old||[]).map((x,i)=>[x.id,i]
 function gotFirst(){
   if (!CLOUD.uid || CLOUD.ready || !CLOUD.first.settings || SECTIONS.slice(1).some(k=>!CLOUD.first[k])) return;
   try { localStorage.setItem("xc.owner", CLOUD.uid); localStorage.removeItem("xc.dirty"); } catch(e){}
-  CLOUD.mode = "remote"; CLOUD.ready = true; gsSoon(); moneyTick(); shSoon();
+  CLOUD.mode = "remote"; CLOUD.ready = true; gsSoon(); moneyTick(); shSoon(); if (repairExamDone()) save("deadlines");
 }
 function cloudPush(secs){
   if (!CLOUD.ref){ if (AUTH.state==="offline") try { localStorage.setItem("xc.dirty","1"); } catch(e){} return; }
@@ -643,15 +646,15 @@ function viewHome(){
   const classesH = todays.length ? `<div class="list">${todays.map(c=>classRow(c, t)).join("")}</div>` : `<div class="empty">No classes today</div>`;
   // up next
   const nowStr = t+"T"+pad(new Date().getHours())+":"+pad(new Date().getMinutes());
-  const next = [];
+  let next = [];
   S.flights.filter(f=>f.dep>=nowStr).sort((a,b)=>a.dep.localeCompare(b.dep)).slice(0,1).forEach(f=>next.push({d:f.dep.slice(0,10),h:`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}"><span class="tag accent">Flight</span><div class="main"><div class="t mono">${esc(f.from)} → ${esc(f.to)}</div><div class="s">${fmtDW(f.dep)}, ${fmtTime(f.dep)} ${esc(f.num||"")}</div></div><div class="r small muted">${rel(f.dep)}</div></button>`}));
   S.stays.filter(s=>s.checkin>=t).sort((a,b)=>a.checkin.localeCompare(b.checkin)).slice(0,1).forEach(s=>next.push({d:s.checkin,h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}"><span class="tag stamp">Stay</span><div class="main"><div class="t">${esc(s.name)}</div><div class="s">Check in ${fmtDW(s.checkin)}</div></div><div class="r small muted">${rel(s.checkin)}</div></button>`}));
-  S.deadlines.filter(d=>!d.done && d.due>=t).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).forEach(d=>next.push({d:d.due,h:deadlineRow(d)}));
+  S.deadlines.filter(d=>(d.kind==="Exam"||!d.done) && d.due>=t && d.due<=addDays(t,30)).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).forEach(d=>next.push({d:d.due,h:deadlineHomeRow(d)}));
   S.trips.filter(tr=>tr.start>=t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1).forEach(tr=>next.push({d:tr.start,h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}"><span class="tag">Trip</span><div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${fmtD(tr.start)} – ${fmtD(tr.end)}</div></div><div class="r small muted">${rel(tr.start)}</div></button>`}));
   // holidays where you'll be that day, and school breaks during your exchange
   holidaysAhead(60).slice(0,2).forEach(c=>next.push({d:c.d,h:`<div class="item static"><span class="tag ${c.brk?"accent":"bad"}">${c.brk?"Break":"Holiday"}</span><div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}${c.where && c.where.kind==="trip" ? ", "+esc(placeName(c.where)) : ""}</div></div><div class="r small muted">${rel(c.d)}</div></div>`}));
-  next.sort((a,b)=>a.d.localeCompare(b.d));
-  const nextH = next.length ? `<div class="list up">${next.map(n=>n.h).join("")}</div>` : `<div class="empty">Nothing coming up<br>Add a flight, trip or deadline and it shows here</div>`;
+  next = next.filter(n=>n.d<=addDays(t,30)).sort((a,b)=>a.d.localeCompare(b.d));
+  const nextH = next.length ? `<div class="list up">${next.map(n=>n.h).join("")}</div>` : `<div class="empty">Nothing in the next 30 days<br>Add a flight, trip or deadline and it shows here</div>`;
   // documents expiring
   const soon = S.wallet.filter(w=>w.expiry && daysBetween(t,w.expiry) <= 60);
   const warnH = soon.length ? `<div class="banner"><span>${soon.map(w=>`<b>${esc(w.name)}</b> ${daysBetween(t,w.expiry)<0?"expired":"expires "+rel(w.expiry)}`).join(", ")}</span><button class="btn sm" data-act="more" data-k="wallet">Open wallet</button></div>` : "";
@@ -1587,13 +1590,19 @@ function classRow(c, d){
   return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small ses-line">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
 }
 function deadlineRow(d){
-  const n = daysBetween(today(), d.due); const urgent = !d.done && n<=3;
+  const isExam = d.kind==="Exam", done = !isExam && !!d.done; const n = daysBetween(today(), d.due); const urgent = !done && n<=3;
   const tag = d.kind==="Exam"?"bad":(d.kind==="Admin"||d.kind==="Visa / permit")?"stamp":"accent";
-  return `<div class="item${d.done?" done":""}" style="cursor:default"><button class="check${d.done?" on":""}" data-act="toggle" data-sec="deadlines" data-id="${esc(d.id)}" aria-label="Mark ${esc(d.title)} ${d.done?"not done":"done"}">${d.done?TICK():""}</button>
+  const check = isExam ? `<span class="check" style="visibility:hidden" aria-hidden="true"></span>` : `<button class="check${done?" on":""}" data-act="toggle" data-sec="deadlines" data-id="${esc(d.id)}" aria-label="Mark ${esc(d.title)} ${done?"not done":"done"}">${done?TICK():""}</button>`;
+  return `<div class="item${done?" done":""}" style="cursor:default">${check}
     <button class="main plain" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}${d.weight?` <span class="muted small">${esc(d.weight)}</span>`:""}</div><div class="s"><span class="tag ${tag}">${esc(d.kind)}</span> ${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></button>
-    <div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${d.done?"done":rel(d.due)}</div></div>`;
+    <div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${done?"done":rel(d.due)}</div></div>`;
 }
-const exams = () => S.deadlines.filter(d=>d.kind==="Exam" && !d.done);
+function deadlineHomeRow(d){
+  const n = daysBetween(today(), d.due); const urgent = (d.kind==="Exam" || !d.done) && n<=3;
+  const tag = d.kind==="Exam"?"bad":(d.kind==="Admin"||d.kind==="Visa / permit")?"stamp":"accent";
+  return `<button class="item" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><span class="tag ${tag}">${esc(d.kind)}</span><div class="main"><div class="t">${esc(d.title)}</div><div class="s">${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></div><div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${rel(d.due)}</div></button>`;
+}
+const exams = () => S.deadlines.filter(d=>d.kind==="Exam" && d.due>=today());
 // An exam during a trip, or the day after it ends
 const examClash = (a, b) => a && b ? exams().filter(x=>x.due>=a && x.due<=addDays(b,1)).sort((x,y)=>x.due.localeCompare(y.due))[0] || null : null;
 function examCountdown(){
@@ -1638,8 +1647,9 @@ function viewSchool(){
   const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
   const cls = classesOn(sel), weekLabel = fmtD(mon)+" – "+fmtD(week[6]);
   const mods = modList(), totalEcts = mods.reduce((a,m)=>a+m.ects,0);
-  const open = S.deadlines.filter(d=>!d.done).sort((a,b)=>a.due.localeCompare(b.due));
-  const done = S.deadlines.filter(d=>d.done).sort((a,b)=>b.due.localeCompare(a.due));
+  const isOpen = d => d.kind==="Exam" ? d.due>=t : !d.done;
+  const open = S.deadlines.filter(isOpen).sort((a,b)=>a.due.localeCompare(b.due));
+  const done = S.deadlines.filter(d=>!isOpen(d)).sort((a,b)=>b.due.localeCompare(a.due));
   const spain = ccFromName(S.settings.country)==="ES";
   return topBar("School") + examplesBanner() + segH + examCountdown() +
     `<div class="row between wk-nav"><button class="btn ghost sm" data-act="schoolWeek" data-d="-7" aria-label="Previous week">${svg("back","sm")}</button><h3>${esc(weekLabel)}</h3><button class="btn ghost sm" data-act="schoolWeek" data-d="7" aria-label="Next week">${svg("next","sm")}</button></div>` +
@@ -3710,7 +3720,7 @@ function act(a, ds, el, ev){
       openSheet("plans", null, {tripId:p.tripId, title:p.name, place:p.address||p.city||"", placeId:p.id, date:tr?(today()>tr.start&&today()<=tr.end?today():tr.start):today()}); break; }
     case "undoSettle": { if (ui.undoArm!==ds.id){ ui.undoArm = ds.id; render(); break; } ui.undoArm = null; S.expenses = S.expenses.filter(e=>e.id!==ds.id); save("expenses"); toast("Payback undone"); break; }
     case "shUndo": { if (ui.undoArm!==ds.id){ ui.undoArm = ds.id; render(); break; } ui.undoArm = null; shWrite("sharedExp", SH.open, {id:ds.id}, true).then(ok=>ok&&toast("Payback undone")); break; }
-    case "toggle": { const it = S[ds.sec].find(x=>x.id===ds.id); if (it){ it.done = !it.done; save(ds.sec); if (it.done) pulse(it.id); } break; }
+    case "toggle": { const it = S[ds.sec].find(x=>x.id===ds.id); if (it && !(ds.sec==="deadlines" && it.kind==="Exam")){ it.done = !it.done; save(ds.sec); if (it.done) pulse(it.id); } break; }
     case "unpack": S.packing.forEach(p=>{ if (p.listId===ds.list) p.done = false; }); save("packing"); break;
     case "packOpen": ui.packList = ds.id; freshScreen(); render(); break;
     case "packBack": ui.packList = null; render(); break;
