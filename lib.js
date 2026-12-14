@@ -68,7 +68,7 @@ function icsCalendar(name, events, stamp){
 // inclusive end date (ICS stores the day after).
 function parseIcs(text){
   const lines = String(text||"").replace(/\r\n?/g,"\n").replace(/\n[ \t]/g,"").split("\n");
-  const unesc = s => String(s||"").replace(/\\([nN,;\\])/g, (_,c)=>c==="n"||c==="N" ? "\n" : c);
+  const unesc = s => String(s||"").replace(/\\(.)/g, (_,c)=>c==="n"||c==="N" ? "\n" : c);
   const when = v => { const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(String(v||"").trim()); return m ? {d:`${m[1]}-${m[2]}-${m[3]}`, t:m[4]?`${m[4]}:${m[5]}`:""} : null; };
   const out = []; let cur = null;
   for (const ln of lines){
@@ -110,6 +110,18 @@ function titleCase(s){
     return out;
   }).join(" ").replace(/:\s+([a-z])/g, (_,c)=>": "+c.toUpperCase());
 }
+// The topic from a calendar description, tidied for a one-line class row
+function cleanTopic(raw){
+  let t = String(raw||"").replace(/\\(.)/g, "$1");                 // any leftover backslash escape
+  t = t.replace(/[*=\-_]{3,}/g, " ").replace(/\s+/g, " ").trim();  // dividers like ==== or ____
+  t = t.replace(/^session\s+\w+\s*[:\-–—]\s*/i, "");               // "Session six: " / "Session 3 - "
+  const cut = /\b(?:required reading|readings:|reading:)/i.exec(t);  // reading lists come after the topic
+  if (cut) t = t.slice(0, cut.index).replace(/[\s.;:,\-–—|]+$/, "");
+  const dup = /^(.+)\s+\1$/i.exec(t);                               // "MIDTERM EXAM MIDTERM EXAM"
+  if (dup) t = dup[1];
+  if (t.length > 90){ const head = t.slice(0, 90), sp = head.lastIndexOf(" "); t = (sp>0 ? head.slice(0, sp) : head).trim() + "…"; }
+  return t;
+}
 // One event → a class: course, session numbers, mode, topic, professor, room, exam flag
 function icsClass(ev){
   const sum = String(ev.summary||""), m = /\(\s*Ses(?:sions?|\.)?\s*([\d\s,\-–]+?)\s*\)/i.exec(sum);
@@ -121,7 +133,7 @@ function icsClass(ev){
   const desc = String(ev.description||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
   const last = desc.length ? desc[desc.length-1] : "";
   const prof = last.replace(/\s*\.?\s*ICALUID.*$/i,"").trim();
-  const topic = desc.slice(0, -1).join(" ").replace(/\s+/g," ").trim().slice(0,140);
+  const topic = cleanTopic(desc.slice(0, -1).join(" "));
   const exam = /\b(mid-?term|final)\s+exam\b|\bexam\b|\bquiz\b/i.test(sum+" "+ev.description);
   return {course, ses, mode, topic, prof, room:String(ev.location||"").trim(), exam};
 }

@@ -1584,7 +1584,7 @@ const classesOn = d => (inTerm(d) && !dayOff(d) ? S.classes.filter(c=>!c.date &&
 const sesTitle = s => (s.n ? "Session "+s.n+(s.t?": ":"") : "")+(s.t||"");
 function classRow(c, d){
   const ses = d || c.date ? sessionOn(c, d || c.date) : null, mode = c.mode==="Async" || c.mode==="Online" ? c.mode : "";
-  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
+  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small ses-line">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
 }
 function deadlineRow(d){
   const n = daysBetween(today(), d.due); const urgent = !d.done && n<=3;
@@ -1604,8 +1604,9 @@ function examCountdown(){
 }
 function moduleCard(m){
   const t = today(), dates = classDates(m.k), next = dates.find(x=>x.d>=t), ses = next && sessionOn(next.c, next.d), sesT = ses ? sesTitle(ses) : "";
-  const first = m.dated.length ? [`${dates.length} class${dates.length===1?"":"es"}`, next?"next "+fmtDW(next.d):"", m.ects?m.ects+" ECTS":""] : [m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", "), m.ects?m.ects+" ECTS":""];
-  const more = m.dated.length ? sesT : next ? `Next ${fmtDW(next.d)}${sesT?", "+sesT:""}` : "";
+  const first = m.dated.length ? [`${dates.length} class${dates.length===1?"":"es"}`, next?"next "+fmtDW(next.d):""] : [m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", "), m.ects?m.ects+" ECTS":""];
+  // dated modules show just the count and next date; the session topic is on the module page
+  const more = m.dated.length ? "" : next ? `Next ${fmtDW(next.d)}${sesT?", "+sesT:""}` : "";
   return `<button class="item" data-act="module" data-k="${esc(m.k)}"><div class="main"><div class="t">${esc(m.name)}${m.code?` <span class="muted small mono">${esc(m.code)}</span>`:""}</div><div class="s">${esc(first.filter(Boolean).join(", "))}</div>${more?`<div class="s">${esc(more)}</div>`:""}</div></button>`;
 }
 function moduleView(k){
@@ -1641,10 +1642,10 @@ function viewSchool(){
   const done = S.deadlines.filter(d=>d.done).sort((a,b)=>b.due.localeCompare(a.due));
   const spain = ccFromName(S.settings.country)==="ES";
   return topBar("School") + examplesBanner() + segH + examCountdown() +
-    `<section class="stack"><div class="sect-head"><h2>Modules</h2><span class="row" style="gap:8px">${totalEcts?`<span class="small muted num">${totalEcts} ECTS</span>`:""}<button class="btn ghost sm" data-act="icsImport">Import calendar</button><button class="btn ghost sm" data-act="add" data-sec="classes">Add class</button></span></div>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
     `<div class="row between wk-nav"><button class="btn ghost sm" data-act="schoolWeek" data-d="-7" aria-label="Previous week">${svg("back","sm")}</button><h3>${esc(weekLabel)}</h3><button class="btn ghost sm" data-act="schoolWeek" data-d="7" aria-label="Next week">${svg("next","sm")}</button></div>` +
     `<div class="chips" role="group" aria-label="Day">${chips}</div>` +
     `<section class="stack"><h2>${esc(fmtDW(sel))}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c, sel)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section>` +
+    `<section class="stack"><div class="sect-head"><h2>Modules</h2><span class="row" style="gap:8px">${totalEcts?`<span class="small muted num">${totalEcts} ECTS</span>`:""}<button class="btn ghost sm" data-act="icsImport">Import calendar</button><button class="btn ghost sm" data-act="add" data-sec="classes">Add class</button></span></div>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
     `<section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2><button class="btn ghost sm" data-act="add" data-sec="deadlines">Add</button></div>
 ${spain && !S.deadlines.some(x=>x.spain)?`<button class="btn sm" data-act="spainAdmin" style="align-self:flex-start">Add Spain arrival checklist</button>`:""}
       ${open.length?`<div class="list">${open.map(deadlineRow).join("")}</div>`:`<div class="empty">Nothing due</div>`}
@@ -1774,7 +1775,7 @@ function icsApply(courses){
     g.items.forEach(({uid, e, c})=>{
       const f = {code:rec.code||"", name:rec.name, day:String(dowIdx(e.start)), date:e.start, start:e.startTime, end:e.endTime||e.startTime, room:c.room, prof:c.prof||g.prof, ses:c.ses, topic:c.topic, mode:c.mode, uid, src:"ics"};
       const old = S.classes.find(x=>x.src==="ics" && x.uid===uid);
-      if (old) Object.assign(old, f); else S.classes.push(Object.assign({id:uidGen(), kind:"Lecture"}, f));
+      if (old) Object.assign(old, f); else S.classes.push(Object.assign({id:uidGen(), kind:""}, f));
       nClass++;
       if (c.exam){
         const txt = e.summary+" "+e.description, title = /mid-?term/i.test(txt) ? "Midterm exam" : /\bfinal\b/i.test(txt) ? "Final exam" : /\bquiz\b/i.test(txt) ? "Quiz" : rec.name+" exam";

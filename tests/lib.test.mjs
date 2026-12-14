@@ -52,3 +52,41 @@ test("icsClass pulls out the course, session, mode, topic and professor", () => 
   assert.equal(c.course, "Managing Stress in an AI World"); assert.equal(c.mode, "Online"); assert.equal(c.exam, true); assert.equal(c.prof, "Grace Hopper");
   assert.equal(icsClass({summary:"Dinner", description:"", location:""}).course, "Dinner");
 });
+
+// Topic cleanup: each rule on its own, through icsClass (the description's last line is the professor)
+const topicOf = raw => ctx.OXLIB.icsClass({summary:"Invented course (Ses. 1)", description: raw + "\nProf A", location:""}).topic;
+test("topic: backslash escapes are removed, any character", () => {
+  assert.equal(topicOf('Say \\"hi\\" now'), 'Say "hi" now');
+  assert.equal(topicOf("Path a\\/b"), "Path a/b");
+});
+test("parseIcs unescapes any backslash-escaped character", () => {
+  const ev = parseIcs('BEGIN:VEVENT\r\nUID:q\r\nDTSTART:20270201T100000\r\nDESCRIPTION:Say \\"hi\\" \\\\ ok\\nProf B\r\nEND:VEVENT');
+  assert.equal(ev[0].description, 'Say "hi" \\ ok\nProf B');
+});
+test("topic: divider runs of 3 or more *, =, - or _ are removed", () => {
+  assert.equal(topicOf("Trade ___ policy *** rules"), "Trade policy rules");
+  assert.equal(topicOf("Markets ====== and - short dash"), "Markets and - short dash");
+});
+test("topic: a leading Session prefix is stripped", () => {
+  assert.equal(topicOf("Session six: The environmental impact"), "The environmental impact");
+  assert.equal(topicOf("Session 3 - Intro"), "Intro");
+});
+test("topic: cut at Required reading, Readings: or Reading:", () => {
+  assert.equal(topicOf("Costs and prices Required reading: Chapter 2"), "Costs and prices");
+  assert.equal(topicOf("Ports and cranes Readings: A, B"), "Ports and cranes");
+  assert.equal(topicOf("Ship routes Reading: Lee 2019"), "Ship routes");
+});
+test("topic: a doubled phrase keeps one copy", () => {
+  assert.equal(topicOf("MIDTERM EXAM MIDTERM EXAM"), "MIDTERM EXAM");
+  assert.equal(topicOf("Two words"), "Two words");
+});
+test("topic: over 90 characters is cut at the last space before 90, with an ellipsis", () => {
+  const long = Array.from({length:30}, (_,i)=>"word"+i).join(" ");
+  const t = topicOf(long), sp = long.slice(0, 90).lastIndexOf(" ");
+  assert.equal(t, long.slice(0, sp) + "…");
+  assert.ok(t.length <= 90);
+  assert.equal(topicOf("Short one"), "Short one");
+});
+test("imported classes from icsClass topic stay under the row limit", () => {
+  assert.ok(topicOf("x ".repeat(200)).length <= 91);
+});
