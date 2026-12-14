@@ -30,7 +30,7 @@ const DEFAULT_SETTINGS = {homeCity:"", homeCountry:"", city:"Madrid", country:"S
 let S = {};
 function blank(){ const s={settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}; SECTIONS.slice(1).forEach(k=>s[k]=[]); return s; }
 S = blank();
-const ui = {tab:"home", travelSeg:"trips", schoolDay:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
+const ui = {tab:"home", travelSeg:"trips", schoolDate:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
 try { const t = localStorage.getItem("xc.tab"); if (t) ui.tab = t; } catch(e){}
 
 /* ---------- storage: account (db) with device cache ---------- */
@@ -347,7 +347,7 @@ const SCHEMA = {
     {k:"status",label:"Status",type:"select",opts:()=>[["idea","Shortlisted"],["booked","Booked"]],def:"booked"},
     {k:"checkin",label:"Check-in",type:"date",req:true},{k:"checkout",label:"Check-out",type:"date",req:true},{k:"address",label:"Address",type:"text",full:true},
     {k:"ref",label:"Booking ref",type:"text"},{k:"paid",label:"Already paid",type:"checkbox"},{k:"price",label:"Total price",type:"number"},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.local},{k:"note",label:"Notes",type:"text",full:true}]},
-  classes:{title:"Class", fields:[{k:"code",label:"Course code",type:"text",upper:true},{k:"name",label:"Course name",type:"text",req:true},{k:"day",label:"Day",type:"select",opts:()=>DAYS.map((d,i)=>[String(i),d]),def:"0"},{k:"kind",label:"Type",type:"select",opts:()=>["Lecture","Tutorial","Lab","Seminar"].map(x=>[x,x]),def:"Lecture"},
+  classes:{title:"Class", fields:[{k:"code",label:"Course code",type:"text",upper:true},{k:"name",label:"Course name",type:"text",req:true},{k:"day",label:"Day",type:"select",opts:()=>DAYS.map((d,i)=>[String(i),d]),def:"0"},{k:"date",label:"Date",type:"date",hint:"Only for a one-off class"},{k:"kind",label:"Type",type:"select",opts:()=>["Lecture","Tutorial","Lab","Seminar"].map(x=>[x,x]),def:"Lecture"},
     {k:"start",label:"Starts",type:"time",req:true},{k:"end",label:"Ends",type:"time",req:true},{k:"room",label:"Room",type:"text"},{k:"prof",label:"Lecturer",type:"text"},{k:"ects",label:"Credits (ECTS)",type:"number"}]},
   deadlines:{title:"Deadline", fields:[{k:"title",label:"What's due",type:"text",req:true,full:true},{k:"kind",label:"Type",type:"select",opts:()=>["Assignment","Exam","Admin","Visa / permit"].map(x=>[x,x]),def:"Assignment"},{k:"course",label:"Course code",type:"text",upper:true},{k:"due",label:"Date",type:"date",req:true},
     {k:"time",label:"Time",type:"time"},{k:"room",label:"Room",type:"text"},{k:"weight",label:"Weight",type:"text",hint:"Share of the grade, like 40%"},{k:"done",label:"Done",type:"checkbox"},{k:"note",label:"Notes",type:"text",full:true}]},
@@ -432,6 +432,7 @@ function drawSheet(){
   if (sheet.sec === "settings") return renderSettingsSheet(root);
   if (sheet.sec === "paste") return renderPasteSheet(root);
   if (sheet.sec === "outline") return renderOutlineSheet(root);
+  if (sheet.sec === "icsImport") return renderIcsSheet(root);
   if (sheet.sec === "packPaste") return renderPackPaste(root);
   if (sheet.sec === "qlog") return renderQuickLog(root);
   if (sheet.sec === "budget") return renderBudgetSheet(root);
@@ -519,10 +520,11 @@ function drawSheet(){
     if (sheet.sec==='recurring') out.day = Number(String(out.next).slice(8,10));
     if (sheet.sec==='journal' && !out.tripId){ const tr = S.trips.find(t=>t.start<=out.date && out.date<=t.end); if (tr) out.tripId = tr.id; }
     let packFrom = null, fromTripPage = false; if (sheet.sec==="packlists" && !rec){ packFrom = out.from || ""; delete out.from; fromTripPage = !!(sheet.preset && sheet.preset.tripId); }
+    if (sheet.sec==="classes"){ if (out.date) out.day = String(dowIdx(out.date)); else delete out.date; }
     const list = S[sheet.sec]; const i = list.findIndex(x=>x.id===out.id);
     if (i>=0) list[i] = out; else list.push(out);
     if (packFrom!==null){ packFill(out.id, packFrom); closeSheet(); save("packlists","packing"); pulse(out.id); toast("List created"); if (!fromTripPage){ ui.tab = "more"; ui.more = "packing"; ui.packList = out.id; render(); } return; }
-    if (sheet.sec==="modules"){ const old = rec ? modKey(rec) : null; S.classes.forEach(c=>{ if (old && modKey(c)===old){ c.code = out.code; c.name = out.name; if (out.prof) c.prof = out.prof; if (out.ects!=="" && out.ects!=null) c.ects = out.ects; } }); S.deadlines.forEach(d=>{ if (old && rec.code && d.course===rec.code) d.course = out.code; }); if (ui.mod===old) ui.mod = modKey(out); closeSheet(); save("modules","classes","deadlines"); toast(rec?"Saved":"Added"); return; }
+    if (sheet.sec==="modules"){ const old = rec ? modKey(rec) : null; S.classes.forEach(c=>{ if (old && modKey(c)===old){ c.code = out.code; c.name = out.name; if (out.prof) c.prof = out.prof; if (out.ects!=="" && out.ects!=null) c.ects = out.ects; } }); S.deadlines.forEach(d=>{ if (old && rec.code && d.course===rec.code) d.course = out.code; else if (old && !rec.code && d.course && d.course.toLowerCase()===String(rec.name).toLowerCase()) d.course = out.code||out.name; }); if (ui.mod===old) ui.mod = modKey(out); closeSheet(); save("modules","classes","deadlines"); toast(rec?"Saved":"Added"); return; }
     if (sheet.sec==="trips" && !sheet.clashOk){ const c = examClash(out.start, out.end); if (c){ sheet.clashOk = true; document.getElementById("formErr").textContent = `${c.title} is on ${fmtDW(c.due)}\nTap Save again to keep these dates`; return; } }
     let more = [];
     if (sheet.sec==="trips" && !rec){ const rows = out.route || []; delete out.route;
@@ -1546,8 +1548,9 @@ const modKey = c => String(c.code||c.name||"").trim().toUpperCase();
 const modRec = k => S.modules.find(m=>modKey(m)===k);
 function modList(){
   const keys = [...new Set(S.classes.map(modKey).concat(S.modules.map(modKey)).filter(Boolean))];
-  return keys.map(k=>{ const m = modRec(k), slots = S.classes.filter(c=>modKey(c)===k).sort((a,b)=>Number(a.day)-Number(b.day) || a.start.localeCompare(b.start)), f = slots[0]||{};
-    return {k, m, slots, code:(m&&m.code)||f.code||"", name:(m&&m.name)||f.name||k, prof:(m&&m.prof)||f.prof||"", ects:Number((m&&m.ects)||f.ects)||0, room:(m&&m.room)||f.room||"", building:(m&&m.building)||""}; })
+  return keys.map(k=>{ const m = modRec(k), all = S.classes.filter(c=>modKey(c)===k), slots = all.filter(c=>!c.date).sort((a,b)=>Number(a.day)-Number(b.day) || a.start.localeCompare(b.start)),
+      dated = all.filter(c=>c.date).sort((a,b)=>a.date.localeCompare(b.date) || a.start.localeCompare(b.start)), f = slots[0]||dated[0]||{};
+    return {k, m, slots, dated, code:(m&&m.code)||f.code||"", name:(m&&m.name)||f.name||k, prof:(m&&m.prof)||f.prof||"", ects:Number((m&&m.ects)||f.ects)||0, room:(m&&m.room)||f.room||"", building:(m&&m.building)||""}; })
     .sort((a,b)=>a.name.localeCompare(b.name));
 }
 function dayOff(d){
@@ -1559,23 +1562,29 @@ function dayOff(d){
 const CLS = {key:"", dates:{}};
 // Every class date for a module, in order: [{d, c}]
 function classDates(k){
-  const st = S.settings, sig = JSON.stringify([st.start, st.end, S.classes.length, S.classes.map(c=>c.day+c.start+modKey(c)).join(), Object.keys(HOL.mem).length]);
+  const st = S.settings, sig = JSON.stringify([st.start, st.end, S.classes.length, S.classes.map(c=>c.day+c.start+modKey(c)+(c.date||"")).join(), Object.keys(HOL.mem).length]);
   if (CLS.key!==sig){ CLS.key = sig; CLS.dates = {}; }
   if (CLS.dates[k]) return CLS.dates[k];
-  const out = [], slots = S.classes.filter(c=>modKey(c)===k);
+  const out = [], all = S.classes.filter(c=>modKey(c)===k), slots = all.filter(c=>!c.date);
   if (st.start && st.end && slots.length) for (let d = st.start; d <= st.end; d = addDays(d,1)){ const dw = dowIdx(d);
     slots.filter(c=>Number(c.day)===dw).sort((a,b)=>a.start.localeCompare(b.start)).forEach(c=>{ if (!dayOff(d)) out.push({d, c}); }); }
+  // one-off classes keep their own date, even outside the term or on a school break
+  all.filter(c=>c.date).forEach(c=>out.push({d:c.date, c}));
+  out.sort((a,b)=>a.d.localeCompare(b.d) || String(a.c.start).localeCompare(String(b.c.start)));
   return (CLS.dates[k] = out);
 }
 function sessionOn(c, d){
+  if (c.date) return c.ses || c.topic ? {n:c.ses||"", t:c.topic||"", r:""} : null;
   const k = modKey(c), m = modRec(k); if (!m || !m.sessions || !m.sessions.length) return null;
-  const i = classDates(k).findIndex(x=>x.d===d && x.c.id===c.id); return i>=0 ? m.sessions[i] || null : null;
+  const i = classDates(k).filter(x=>!x.c.date).findIndex(x=>x.d===d && x.c.id===c.id); return i>=0 ? m.sessions[i] || null : null;
 }
 const inTerm = d => { const st = S.settings; return !st.start || !st.end || (st.start<=d && d<=st.end); };
-const classesOn = d => inTerm(d) && !dayOff(d) ? S.classes.filter(c=>Number(c.day)===dowIdx(d)).sort((a,b)=>a.start.localeCompare(b.start)) : [];
+// Weekly classes follow the term and school breaks; a dated class is on its date whatever the term says
+const classesOn = d => (inTerm(d) && !dayOff(d) ? S.classes.filter(c=>!c.date && Number(c.day)===dowIdx(d)) : []).concat(S.classes.filter(c=>c.date===d)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+const sesTitle = s => (s.n ? "Session "+s.n+(s.t?": ":"") : "")+(s.t||"");
 function classRow(c, d){
-  const ses = d ? sessionOn(c, d) : null;
-  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${esc(c.start)}<br><span class="muted">${esc(c.end)}</span></div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small">Session ${esc(ses.n)}: ${esc(ses.t)}</div>`:""}<div class="small muted">${esc([c.room,c.prof].filter(Boolean).join(", "))}</div></div></button>`;
+  const ses = d || c.date ? sessionOn(c, d || c.date) : null, mode = c.mode==="Async" || c.mode==="Online" ? c.mode : "";
+  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small ses-line">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
 }
 function deadlineRow(d){
   const n = daysBetween(today(), d.due); const urgent = !d.done && n<=3;
@@ -1594,21 +1603,28 @@ function examCountdown(){
   return `<button class="card exam-count" data-act="edit" data-sec="deadlines" data-id="${esc(x[0].id)}"><div class="row between"><div><div class="big num">${n===0?"Today":n===1?"Tomorrow":n+" days"}</div><div class="small">${esc(x[0].title)}${x[0].course?", "+esc(x[0].course):""}</div></div><div class="small muted r">${esc([fmtDW(x[0].due), x[0].time, x[0].room].filter(Boolean).join(", "))}${x.length>1?`<div>${x.length-1} more exam${x.length>2?"s":""} soon</div>`:""}</div></div></button>`;
 }
 function moduleCard(m){
-  const t = today(), next = classDates(m.k).find(x=>x.d>=t), ses = next && sessionOn(next.c, next.d);
-  return `<button class="item" data-act="module" data-k="${esc(m.k)}"><div class="main"><div class="t">${esc(m.name)}${m.code?` <span class="muted small mono">${esc(m.code)}</span>`:""}</div><div class="s">${esc([m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", "), m.ects?m.ects+" ECTS":""].filter(Boolean).join(", "))}</div>${next?`<div class="s">Next ${esc(fmtDW(next.d))}${ses?", Session "+esc(ses.n)+": "+esc(ses.t):""}</div>`:""}</div></button>`;
+  const t = today(), dates = classDates(m.k), next = dates.find(x=>x.d>=t), ses = next && sessionOn(next.c, next.d), sesT = ses ? sesTitle(ses) : "";
+  const first = m.dated.length ? [`${dates.length} class${dates.length===1?"":"es"}`, next?"next "+fmtDW(next.d):""] : [m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", "), m.ects?m.ects+" ECTS":""];
+  // dated modules show just the count and next date; the session topic is on the module page
+  const more = m.dated.length ? "" : next ? `Next ${fmtDW(next.d)}${sesT?", "+sesT:""}` : "";
+  return `<button class="item" data-act="module" data-k="${esc(m.k)}"><div class="main"><div class="t">${esc(m.name)}${m.code?` <span class="muted small mono">${esc(m.code)}</span>`:""}</div><div class="s">${esc(first.filter(Boolean).join(", "))}</div>${more?`<div class="s">${esc(more)}</div>`:""}</div></button>`;
 }
 function moduleView(k){
   const m = modList().find(x=>x.k===k); if (!m){ ui.mod = null; return viewSchool(); }
   const t = today(), rec = m.m, dates = classDates(k), ses = (rec && rec.sessions) || [];
-  const dl = S.deadlines.filter(d=>m.code && d.course===m.code).sort((a,b)=>a.due.localeCompare(b.due));
+  const dl = S.deadlines.filter(d=>d.course && (d.course===m.code || (!m.code && d.course.toLowerCase()===m.name.toLowerCase()))).sort((a,b)=>a.due.localeCompare(b.due));
   const slotH = m.slots.map(c=>`<button class="item" data-act="edit" data-sec="classes" data-id="${esc(c.id)}"><div class="main"><div class="t">${esc(DAYS[Number(c.day)])} ${esc(c.start)}–${esc(c.end)}</div><div class="s">${esc([c.kind, c.room].filter(Boolean).join(", "))}</div></div></button>`).join("");
-  const rows = Math.max(dates.length, ses.length), firstUp = dates.findIndex(x=>x.d>=t);
-  const sesH = rows ? Array.from({length:rows}, (_,i)=>{ const x = dates[i], s1 = ses[i], past = x && x.d<t;
-    return `<div class="item static${past?" done":""}${i===firstUp?" next":""}"><span class="time">${x?esc(fmtD(x.d)):"–"}</span><div class="main"><div class="t">${s1?`Session ${esc(s1.n)}: ${esc(s1.t)}`:`Class ${i+1}`}</div>${s1&&s1.r?`<div class="s">${esc(s1.r)}</div>`:""}${!x?`<div class="s">No class date left for this session</div>`:""}</div></div>`; }).join("") : "";
+  // dated classes carry their own session; the outline's Nth session goes on the Nth weekly date
+  let wi = 0; const list = dates.map(x=>({x, s1: x.c.date ? sessionOn(x.c, x.d) : ses[wi++]}));
+  if (!m.dated.length) for (let i=wi;i<ses.length;i++) list.push({x:null, s1:ses[i]});
+  const firstUp = list.findIndex(r=>r.x && r.x.d>=t);
+  const sesH = list.length ? list.map(({x, s1}, i)=>{ const past = x && x.d<t, mode = x && (x.c.mode==="Async" || x.c.mode==="Online") ? x.c.mode : "", title = s1 && (s1.n || s1.t) ? sesTitle(s1) : `Class ${i+1}`;
+    return `<div class="item static${past?" done":""}${i===firstUp?" next":""}"><span class="time">${x?esc(fmtD(x.d)):"–"}</span><div class="main"><div class="t">${esc(title)}</div>${s1&&s1.r?`<div class="s">${esc(s1.r)}</div>`:""}${mode?`<div class="s">${esc(mode)}</div>`:""}${!x?`<div class="s">No class date left for this session</div>`:""}</div></div>`; }).join("") : "";
+  const nextD = m.dated.find(c=>c.date>=t), datedH = m.dated.length ? `<div class="item static"><div class="main"><div class="t">Dated classes</div><div class="s">${esc(m.dated.length+" class"+(m.dated.length===1?"":"es")+(nextD?", next "+fmtDW(nextD.date):""))}</div></div></div>` : "";
   return topBar(m.name, `<button class="btn sm back" data-act="module" data-k="">${svg("back","sm")}School</button>`) +
     `<div class="card stack"><div class="small muted">${esc([m.code, m.ects?m.ects+" ECTS":""].filter(Boolean).join(", "))}</div><div>${esc([m.prof, [m.room, m.building].filter(Boolean).join(", ")].filter(Boolean).join(", "))||'<span class="muted">Add the professor and room</span>'}</div>
       <div class="row" style="gap:8px"><button class="btn sm" data-act="${rec?"edit":"add"}" data-sec="modules"${rec?` data-id="${esc(rec.id)}"`:` data-code="${esc(m.code)}" data-name="${esc(m.name)}"`}>Edit module</button><button class="btn sm" data-act="outline" data-k="${esc(k)}">${ses.length?"Update course outline":"Add course outline"}</button></div></div>
-    <section class="stack"><div class="sect-head"><h2>Weekly classes</h2><button class="btn ghost sm" data-act="add" data-sec="classes" data-code="${esc(m.code)}" data-name="${esc(m.name)}">Add</button></div><div class="list">${slotH||`<div class="empty">No weekly classes yet</div>`}</div></section>
+    <section class="stack"><div class="sect-head"><h2>Classes</h2><button class="btn ghost sm" data-act="add" data-sec="classes" data-code="${esc(m.code)}" data-name="${esc(m.name)}">Add</button></div>${slotH||datedH?`<div class="list">${slotH}${datedH}</div>`:`<div class="empty">No classes yet</div>`}</section>
     <section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2><button class="btn ghost sm" data-act="add" data-sec="deadlines" data-kind="Exam" data-code="${esc(m.code)}">Add exam</button></div>${dl.length?`<div class="list">${dl.map(deadlineRow).join("")}</div>`:`<div class="empty">No exams or deadlines for this module</div>`}</section>
     <section class="stack"><h2>Sessions</h2>${sesH?`<div class="list ses">${sesH}</div>`:`<div class="empty">Add your exchange dates and weekly classes to see every class date</div>`}</section>`;
 }
@@ -1617,18 +1633,19 @@ function viewSchool(){
   const seg = ui.schoolSeg==="calendar" ? "calendar" : "timetable";
   const segH = `<div class="seg" role="group" aria-label="School view">${[["timetable","Timetable"],["calendar","Calendar"]].map(([k,l])=>`<button data-act="sSeg" data-k="${k}" aria-pressed="${esc(seg===k)}">${l}</button>`).join("")}</div>`;
   if (seg==="calendar") return topBar("School") + examplesBanner() + segH + calendarView();
-  if (ui.schoolDay==null){ const d = dowIdx(today()); ui.schoolDay = d; }
-  const day = ui.schoolDay;
-  const chips = DAYS.map((d,i)=>{ const n = S.classes.filter(c=>Number(c.day)===i).length; return `<button class="chip" data-act="day" data-i="${esc(i)}" aria-pressed="${esc(day===i)}">${d}${n?` <span class="muted">${n}</span>`:""}</button>`; }).join("");
-  const cls = S.classes.filter(c=>Number(c.day)===day).sort((a,b)=>a.start.localeCompare(b.start));
+  if (!ui.schoolDate) ui.schoolDate = today();
+  const sel = ui.schoolDate, mon = addDays(sel, -dowIdx(sel)), week = Array.from({length:7}, (_,i)=>addDays(mon, i)), t = today();
+  const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
+  const cls = classesOn(sel), weekLabel = fmtD(mon)+" – "+fmtD(week[6]);
   const mods = modList(), totalEcts = mods.reduce((a,m)=>a+m.ects,0);
   const open = S.deadlines.filter(d=>!d.done).sort((a,b)=>a.due.localeCompare(b.due));
   const done = S.deadlines.filter(d=>d.done).sort((a,b)=>b.due.localeCompare(a.due));
   const spain = ccFromName(S.settings.country)==="ES";
   return topBar("School") + examplesBanner() + segH + examCountdown() +
-    `<section class="stack"><div class="sect-head"><h2>Modules</h2><span class="row" style="gap:8px">${totalEcts?`<span class="small muted num">${totalEcts} ECTS</span>`:""}<button class="btn ghost sm" data-act="add" data-sec="classes">Add class</button></span></div>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
+    `<div class="row between wk-nav"><button class="btn ghost sm" data-act="schoolWeek" data-d="-7" aria-label="Previous week">${svg("back","sm")}</button><h3>${esc(weekLabel)}</h3><button class="btn ghost sm" data-act="schoolWeek" data-d="7" aria-label="Next week">${svg("next","sm")}</button></div>` +
     `<div class="chips" role="group" aria-label="Day">${chips}</div>` +
-    `<section class="stack"><h2>${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][day]}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section>` +
+    `<section class="stack"><h2>${esc(fmtDW(sel))}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c, sel)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section>` +
+    `<section class="stack"><div class="sect-head"><h2>Modules</h2><span class="row" style="gap:8px">${totalEcts?`<span class="small muted num">${totalEcts} ECTS</span>`:""}<button class="btn ghost sm" data-act="icsImport">Import calendar</button><button class="btn ghost sm" data-act="add" data-sec="classes">Add class</button></span></div>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
     `<section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2><button class="btn ghost sm" data-act="add" data-sec="deadlines">Add</button></div>
 ${spain && !S.deadlines.some(x=>x.spain)?`<button class="btn sm" data-act="spainAdmin" style="align-self:flex-start">Add Spain arrival checklist</button>`:""}
       ${open.length?`<div class="list">${open.map(deadlineRow).join("")}</div>`:`<div class="empty">Nothing due</div>`}
@@ -1705,6 +1722,70 @@ function renderOutlineSheet(root){
     let r = modRec(k); if (!r){ r = {id:uidGen(), code:m?m.code:"", name:m?m.name:k}; S.modules.push(r); }
     r.sessions = list; closeSheet(); CLS.key = ""; save("modules"); toast(list.length ? `${list.length} session${list.length>1?"s":""} saved` : "Sessions cleared");
   });
+}
+/* ---------- calendar import ----------
+   A timetable exported from the school's calendar (.ics): every event becomes a dated class, grouped
+   into modules by course name. Times stay as written in the file. Importing again updates by event id. */
+function icsGroup(text){
+  const evs = window.OXLIB.parseIcs(text).filter(e=>e.startTime), by = new Map();
+  evs.forEach(e=>{ const c = window.OXLIB.icsClass(e); if (!c.course) return;
+    const uid = e.uid || `ics-${c.course}-${e.start}-${e.startTime}`.toLowerCase().replace(/\s+/g,"-");
+    if (!by.has(c.course.toLowerCase())) by.set(c.course.toLowerCase(), {course:c.course, prof:"", items:new Map(), on:true});
+    const g = by.get(c.course.toLowerCase()); if (!g.prof && c.prof) g.prof = c.prof; g.items.set(uid, {uid, e, c}); });
+  return [...by.values()].map(g=>{ const items = [...g.items.values()].sort((a,b)=>(a.e.start+a.e.startTime).localeCompare(b.e.start+b.e.startTime));
+    return {course:g.course, prof:g.prof, items, on:true, n:items.length, exams:items.filter(x=>x.c.exam).length, from:items[0].e.start}; })
+    .sort((a,b)=>a.course.localeCompare(b.course));
+}
+function icsLoaded(text){
+  if (!sheet || sheet.sec!=="icsImport") return;
+  const courses = /BEGIN:VCALENDAR/i.test(text||"") ? icsGroup(text) : [];
+  sheet.ics = courses.length ? courses : null; sheet.msg = courses.length ? "" : "No classes found in that file\nChoose a calendar file (.ics) from your school";
+  renderSheet();
+}
+async function icsFetch(){
+  const el = document.getElementById("ic_url"); let u = el ? el.value.trim() : ""; if (!u) return;
+  u = u.replace(/^webcal:\/\//i, "https://"); const msg = document.getElementById("icMsg"); if (msg) msg.textContent = "Fetching…";
+  try { const r = await fetch(u); if (!r.ok) throw 0; icsLoaded(await r.text()); }
+  catch(e){ if (sheet && sheet.sec==="icsImport"){ sheet.msg = "That link can't be opened from the app\nDownload the file and choose it instead"; sheet.url = u; renderSheet(); } }
+}
+function renderIcsSheet(root){
+  const cs = sheet.ics || [], pick = cs.filter(c=>c.on), total = pick.reduce((a,c)=>a+c.n, 0);
+  const rowH = cs.map((c,i)=>`<label class="ics-row"><input type="checkbox" data-ci="${i}"${c.on?" checked":""}><span class="main"><span class="t">${esc(c.course)}</span><span class="s">${esc(`${c.n} class${c.n===1?"":"es"}${c.exams?`, ${c.exams} exam${c.exams===1?"":"s"}`:""}, from ${fmtD(c.from)}`)}</span></span></label>`).join("");
+  root.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="icsForm" role="dialog" aria-modal="true" aria-label="Import calendar">
+    <div class="row between"><h2>Import calendar</h2><button type="button" class="btn ghost" data-act="close">Cancel</button></div>
+    <div class="row" style="gap:8px"><button type="button" class="btn" data-act="icsPick" style="flex:1">Choose .ics file</button></div>
+    <div class="fields"><div class="field full"><label for="ic_url">Or paste a calendar link <span style="font-weight:400">(optional)</span></label><div class="row" style="gap:8px"><input id="ic_url" type="url" inputmode="url" autocomplete="off" style="flex:1;min-width:0" value="${esc(sheet.url||"")}"><button type="button" class="btn" data-act="icsFetch">Fetch</button></div></div></div>
+    <div id="icMsg" class="small muted">${esc(sheet.msg||"")}</div>
+    ${cs.length?`<div class="list ics-list">${rowH}</div>`:""}
+    <div class="row between"><span></span><button class="btn primary" type="submit" id="icGo"${total?"":" disabled"}>${total?`Import ${total} class${total===1?"":"es"}`:"Import"}</button></div></form></div>`;
+  root.querySelectorAll("input[data-ci]").forEach(cb=>cb.addEventListener("change", ()=>{ cs[Number(cb.dataset.ci)].on = cb.checked;
+    const n = cs.filter(c=>c.on).reduce((a,c)=>a+c.n, 0), b = document.getElementById("icGo"); b.disabled = !n; b.textContent = n ? `Import ${n} class${n===1?"":"es"}` : "Import"; }));
+  root.querySelector("#icsForm").addEventListener("submit", ev=>{ ev.preventDefault(); if (pick.length) icsApply(pick); });
+}
+function icsApply(courses){
+  let nClass = 0;
+  courses.forEach(g=>{
+    const known = modList().find(m=>m.name.toLowerCase()===g.course.toLowerCase());
+    let rec = known ? modRec(known.k) : null;
+    if (!rec){ rec = {id:uidGen(), code:known?known.code:"", name:known?known.name:g.course}; S.modules.push(rec); }
+    if (!rec.prof && g.prof) rec.prof = g.prof;
+    const key = modKey(rec), ids = new Set(g.items.map(x=>x.uid));
+    S.classes = S.classes.filter(c=>!(c.src==="ics" && modKey(c)===key && !ids.has(c.uid)));
+    S.deadlines = S.deadlines.filter(d=>!(d.src==="ics" && d.course && (d.course===rec.code || d.course.toLowerCase()===rec.name.toLowerCase()) && !ids.has(d.uid)));
+    g.items.forEach(({uid, e, c})=>{
+      const f = {code:rec.code||"", name:rec.name, day:String(dowIdx(e.start)), date:e.start, start:e.startTime, end:e.endTime||e.startTime, room:c.room, prof:c.prof||g.prof, ses:c.ses, topic:c.topic, mode:c.mode, uid, src:"ics"};
+      const old = S.classes.find(x=>x.src==="ics" && x.uid===uid);
+      if (old) Object.assign(old, f); else S.classes.push(Object.assign({id:uidGen(), kind:""}, f));
+      nClass++;
+      if (c.exam){
+        const txt = e.summary+" "+e.description, title = /mid-?term/i.test(txt) ? "Midterm exam" : /\bfinal\b/i.test(txt) ? "Final exam" : /\bquiz\b/i.test(txt) ? "Quiz" : rec.name+" exam";
+        const dl = S.deadlines.find(x=>x.src==="ics" && x.uid===uid), fd = {kind:"Exam", course:rec.code||rec.name, due:e.start, time:e.startTime, room:c.room};
+        if (dl) Object.assign(dl, fd); else S.deadlines.push(Object.assign({id:uidGen(), title, uid, src:"ics"}, fd));
+      }
+    });
+  });
+  CLS.key = ""; closeSheet(); save("classes","modules","deadlines");
+  toast(`Imported ${nClass} class${nClass===1?"":"es"} from ${courses.length} course${courses.length===1?"":"s"}`);
 }
 async function onOutlineFile(f){
   if (!f || !sheet || sheet.sec!=="outline") return; const msg = document.getElementById("olMsg"); if (msg) msg.textContent = "Reading the PDF…";
@@ -2762,6 +2843,7 @@ async function exportData(){
 document.getElementById("receiptFile").addEventListener("change", ev=>onReceipt(ev.target.files[0]));
 document.getElementById("packFile").addEventListener("change", ev=>{ onPackPhoto(ev.target.files[0]); ev.target.value = ""; });
 document.getElementById("outlineFile").addEventListener("change", ev=>{ onOutlineFile(ev.target.files[0]); ev.target.value = ""; });
+document.getElementById("icsFile").addEventListener("change", ev=>{ const f = ev.target.files[0]; ev.target.value = ""; if (f) f.text().then(icsLoaded, ()=>icsLoaded("")); });
 document.getElementById("importFile").addEventListener("change", ev=>{
   const f = ev.target.files[0]; if (!f) return; const r = new FileReader();
   r.onload = () => { try { const j = JSON.parse(r.result); if (!j || !j.data || !j.data.settings) throw 0; const n = importBackup(j.data); save(...SECTIONS); toast(n ? `Added ${n} item${n>1?"s":""} from the backup` : "Everything in that backup is already here"); } catch(e){ const m = document.getElementById("ioMsg"); if (m) m.textContent = "That file isn't a OneExchange backup"; } ev.target.value = ""; };
@@ -3356,7 +3438,8 @@ function weatherOn(stop, d){
 // One .ics file of classes, exams, deadlines and trips. shortcut: a file, not a live feed (that needs a server); download again after changes.
 function downloadIcs(){
   const st = S.settings, ev = [], hhmm = s => String(s||"").slice(0,5);
-  if (st.start && st.end) S.classes.forEach(c=>{ let d = st.start; while (dowIdx(d)!==Number(c.day)) d = addDays(d,1);
+  S.classes.filter(c=>c.date && c.start).forEach(c=>ev.push({uid:"c-"+c.id, title:[c.code,c.name,c.kind].filter(Boolean).join(", "), start:c.date+"T"+hhmm(c.start), end:c.date+"T"+hhmm(c.end||c.start), location:c.room}));
+  if (st.start && st.end) S.classes.filter(c=>!c.date).forEach(c=>{ let d = st.start; while (dowIdx(d)!==Number(c.day)) d = addDays(d,1);
     if (c.start && d<=st.end) ev.push({uid:"c-"+c.id, title:[c.code,c.name,c.kind].filter(Boolean).join(", "), start:d+"T"+hhmm(c.start), end:d+"T"+hhmm(c.end||c.start), location:c.room, rrule:"FREQ=WEEKLY;UNTIL="+st.end.replace(/-/g,"")+"T235959"}); });
   S.deadlines.filter(x=>x.due).forEach(x=>ev.push({uid:"d-"+x.id, title:(x.kind==="Exam"?"Exam: ":"Due: ")+[x.title,x.course].filter(Boolean).join(", "), start:x.due, end:addDays(x.due,1)}));
   S.trips.filter(x=>x.start&&x.end).forEach(x=>ev.push({uid:"t-"+x.id, title:x.name, start:x.start, end:addDays(x.end,1), location:routeLine(x).join(" → ")}));
@@ -3615,7 +3698,11 @@ function act(a, ds, el, ev){
     case "month": { const [y,m] = ui.month.split("-").map(Number); const d = new Date(y, m-1+Number(ds.d), 1); ui.month = d.getFullYear()+"-"+pad(d.getMonth()+1); render(); break; }
     case "tseg": ui.travelSeg = ds.k; ui.openTrip = null; ui.openStay = null; SH.open = null; render(); break;
     case "trip": ui.tab = "travel"; ui.travelSeg = "trips"; ui.openStay = null; if (ui.openTrip!==ds.id) ui.tripSeg = "plan"; ui.openTrip = ds.id || null; if (ds.id) freshScreen(); render(); break;
-    case "day": ui.schoolDay = Number(ds.i); render(); break;
+    case "day": ui.schoolDate = ds.d; render(); break;
+    case "schoolWeek": ui.schoolDate = addDays(ui.schoolDate || today(), Number(ds.d)); render(); break;
+    case "icsImport": openSheet("icsImport", null, {}, el); break;
+    case "icsPick": document.getElementById("icsFile").click(); break;
+    case "icsFetch": icsFetch(); break;
     case "more": ui.tab = "more"; ui.more = ds.k || null; ui.packList = null; if (ds.k) freshScreen(); render(); break;
     case "tripSeg": ui.tripSeg = ds.k; render(); break;
     case "pastePlaces": openSheet("paste", null, {tripId:ds.trip}); break;

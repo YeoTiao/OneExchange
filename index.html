@@ -138,6 +138,7 @@ html.snap #app.wrap{position:static;overflow:visible;height:auto}
 .list.ses .item.done{opacity:.5}
 .list.ses .item.next{box-shadow:inset 3px 0 0 var(--accent)}
 .list.ses .time{min-width:52px}
+.ses-line{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .scal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .scal-h{font-size:.75rem;color:var(--muted);padding:2px 0}
 .scal-d{background:none;border:1px solid transparent;border-radius:10px;min-height:44px;padding:4px 0;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit;font-size:.875rem}
@@ -216,6 +217,20 @@ nav.tabs button:focus-visible{outline:2px solid var(--focus)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .chips[aria-label="Day"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible}
 .chips[aria-label="Day"] .chip{justify-content:center;padding-inline:4px}
+.chip.wk{flex-direction:column;gap:2px;min-height:64px;padding-block:6px;border-radius:12px}
+.chip.wk .wk-d{font-size:.6875rem;font-weight:500}
+.chip.wk .wk-n{font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.chip.wk .wk-c{font-size:.6875rem;min-height:1em;opacity:.7;font-variant-numeric:tabular-nums}
+.chip.wk.today .wk-n{text-decoration:underline;text-underline-offset:3px}
+.wk-nav h3{font-size:.9375rem;font-weight:500}
+.wk-nav .btn{min-width:44px;min-height:44px;justify-content:center}
+.ics-list{max-height:40vh;overflow:auto}
+.ics-row{flex:none;display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.ics-row:last-child{border-bottom:0}
+.ics-row input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.ics-row .main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ics-row .t{font-weight:500}
+.ics-row .s{font-size:.8125rem;color:var(--muted)}
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--fg2);border-radius:var(--r-tag);padding:5px 12px;font-size:.8125rem;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .chip[aria-pressed="true"] .muted{color:inherit;opacity:.7}
@@ -335,7 +350,7 @@ html,body{overflow-x:clip;max-width:100%}
 .field input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
 
 /* Copy has no full stops; two sentences sit on two lines */
-.toast,.hint,.msg,#formErr,#ioMsg,#ocrMsg,#mapMsg,#unameMsg{white-space:pre-line}
+.toast,.hint,.msg,#formErr,#ioMsg,#ocrMsg,#mapMsg,#unameMsg,#icMsg{white-space:pre-line}
 
 /* App feel: no zoom, no browser overscroll (the app draws its own rubber band), no tap flash */
 html{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
@@ -629,6 +644,7 @@ button.item:active,.plain-card:active,.tile:active,.where-row:active{background:
 <input type="file" id="importFile" accept="application/json" hidden>
 <input type="file" id="packFile" accept="image/*" hidden>
 <input type="file" id="outlineFile" accept="application/pdf" hidden>
+<input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
 <input type="file" id="receiptFile" accept="image/*" capture="environment" hidden>
 
 <script src="lib.js"></script>
