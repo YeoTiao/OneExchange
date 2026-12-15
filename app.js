@@ -50,6 +50,9 @@ const DECISIONS = ["hell yeah","uh think harder first","noh"];
 const TIERS = ["Must go","Not must but like to go","Okay if convenient","If got time","Meh"];
 
 const DEFAULT_SETTINGS = {homeCity:"", homeCountry:"", city:"", country:"", school:"", start:"", end:"", home:"", local:"", myName:"", budget:0, rates:Object.assign({},DEFAULT_RATES_SGD)};
+const LEGACY_SETTINGS = {city:"Madrid", country:"Spain", school:"IE University", start:"2027-01-11", end:"2027-05-28", home:"SGD", local:"EUR", budget:1500};
+// Stored settings saved before the old defaults were removed may lack some keys entirely; fill only those (empty strings are kept).
+function withLegacy(stored){ const out = Object.assign({}, stored); Object.keys(LEGACY_SETTINGS).forEach(k=>{ if (out[k] === undefined) out[k] = LEGACY_SETTINGS[k]; }); return out; }
 
 /* ---------- state ---------- */
 let S = {};
@@ -67,7 +70,7 @@ const frozen = () => DEMO.on && !DEMO.swap;
 function realS(fn){ if (!DEMO.on) return fn(); const d = S; S = DEMO.real; DEMO.swap = true; try { return fn(); } finally { DEMO.real = S; S = d; DEMO.swap = false; render(); } }
 function cacheLocal(){ if (frozen()) return; try { localStorage.setItem("xc.data", JSON.stringify(S)); } catch(e){} }
 function loadLocal(){ try { const raw = localStorage.getItem("xc.data"); if (raw){ const d = JSON.parse(raw); merge(d); return true; } } catch(e){} return false; }
-function merge(d){ SECTIONS.forEach(k=>{ if (d && d[k] !== undefined) S[k] = k==="settings" ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), d[k]) : d[k]; }); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); }
+function merge(d){ SECTIONS.forEach(k=>{ if (d && d[k] !== undefined) S[k] = k==="settings" ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), withLegacy(d[k])) : d[k]; }); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); }
 function save(...secs){ if (frozen()){ render(); return; } cacheLocal(); render(); cloudPush(secs.length?secs:SECTIONS); if (secs.some(k=>GS_SECS.includes(k))) gsSoon(); if (!secs.length || secs.some(k=>["trips","stops","deadlines","settings"].includes(k))) shSoon(); }
 // One-time repair: exams could be ticked off before; they never should be. Idempotent.
 function repairExamDone(){ let n = 0; S.deadlines.forEach(d=>{ if (d.kind==="Exam" && d.done){ d.done = false; n++; } }); return n>0; }
@@ -237,7 +240,7 @@ async function startCloud(user){
     AUTH.username = d.exists && d.data().username || ""; AUTH.unameLoaded = true;
     if (!CLOUD.first.settings){ CLOUD.first.settings = true;
       if (!rs || CLOUD.mode==="merge" && !rs.savedAt) { cloudPush(["settings"]); return gotFirst(); } }
-    if (rs){ CLOUD.remote.settings = JSON.stringify(rs); S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), rs); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); cacheLocal(); render(); }
+    if (rs){ CLOUD.remote.settings = JSON.stringify(rs); S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), withLegacy(rs)); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); cacheLocal(); render(); }
     gotFirst();
   }), ()=>{}));
   SECTIONS.slice(1).forEach(sec=>{
@@ -3143,7 +3146,7 @@ function importBackup(d){
   let n = 0;
   SECTIONS.slice(1).forEach(k=>{ if (!Array.isArray(d[k])) return; const have = new Set((S[k]||[]).map(x=>x.id));
     d[k].forEach(it=>{ if (it && it.id && !have.has(it.id)){ S[k].push(it); have.add(it.id); n++; } }); });
-  const keep = S.settings; S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), d.settings||{}, keep.hasExamples?{}:keep, {hasExamples:false});
+  const keep = S.settings; S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), withLegacy(d.settings||{}), keep.hasExamples?{}:keep, {hasExamples:false});
   if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD);
   return n;
 }
