@@ -58,7 +58,7 @@ function withLegacy(stored){ const out = Object.assign({}, stored); Object.keys(
 let S = {};
 function blank(){ const s={settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}; SECTIONS.slice(1).forEach(k=>s[k]=[]); return s; }
 S = blank();
-const ui = {tab:"home", travelSeg:"trips", schoolDate:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
+const ui = {tab:"home", travelSeg:"trips", schoolDate:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, calSetOn:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
 try { const t = localStorage.getItem("xc.tab"); if (t) ui.tab = t; } catch(e){}
 
 /* ---------- storage: account (db) with device cache ---------- */
@@ -1426,7 +1426,7 @@ function renderQuickLog(root){
       <span class="row q-head-r">${rec ? "" : `<button type="button" class="btn ghost sq" data-act="scan" aria-label="Scan receipt">${I.camera}</button>`}<label class="sr" for="q_cur">Currency</label><select id="q_cur" class="pill">${CURRENCIES.map(c=>`<option${c===cur?" selected":""}>${c}</option>`).join("")}</select></span></div>
     <div class="q-amt">${amtShow}<output id="q_show" class="num">${esc(SYM[cur]||cur+" ")}${esc(amtShow ? String(tot) : (Q.amt || (tot ? String(tot) : "0")))}</output><span id="q_home" class="muted small num">${cur!==H() && tot ? "≈ "+cash(conv(tot, cur, H()), H()) : ""}</span></div>
     <div class="keypad">${["1","2","3","del","4","5","6","+","7","8","9","C","0",".","="].map(k=>`<button type="button" data-act="qk" data-k="${k}"${k==="del"?' aria-label="Delete"':k==="C"?' aria-label="Clear"':k==="+"?' aria-label="Add another amount"':""}${k==="0"?' class="wide"':""}>${k==="del"?svg("back"):k}</button>`).join("")}</div>
-    <div class="q-sec"><div class="chips q-cats" role="group" aria-label="Category">${catOrder().map(c=>chip("qcat", c, `<span class="dot" style="background:${esc(catColor(c))}"></span>${esc(c)}`, Q.cat===c)).join("")}</div></div>
+    <div class="q-sec"><div class="chips q-cats" role="group" aria-label="Category">${catOrder().map(c=>chip("qcat", c, `${svg(CAT_ICON[c]||"wallet")}<span class="qc-l">${esc(c)}</span>`, Q.cat===c, ` aria-label="${esc(c)}" title="${esc(c)}"`)).join("")}</div></div>
     <div class="q-sec"><div class="chips q-dates" role="group" aria-label="Date">${chip("qdate", t, "Today", Q.date===t)}${chip("qdate", y, "Yesterday", Q.date===y)}
       <label class="chip q-pick" aria-pressed="${dateOther}">${dateOther ? esc(fmtDW(Q.date)) : "Pick a date"}<input id="q_date" type="date" value="${esc(Q.date)}" max="${addDays(t, 366)}"></label></div></div>
     <div class="field full"><label for="q_note">What was it?</label><input id="q_note" value="${esc(Q.note)}" autocomplete="off" maxlength="120" placeholder="Optional"></div>
@@ -1435,7 +1435,7 @@ function renderQuickLog(root){
       ${groups.length ? `<div class="chips" role="group" aria-label="Group">${chip("qgroup", "", "No group", !Q.group)}${groups.map(g=>chip("qgroup", g.id, esc(g.name), Q.group===g.id)).join("")}</div>` : ""}
       <div class="chips q-people" role="group" aria-label="People">${people.map(n=>chip("qperson", n, esc(n), Q.people.includes(n))).join("")}${grp ? "" : Q.adding
         ? `<span class="q-add"><label class="sr" for="q_newp">Name</label><input id="q_newp" placeholder="Name" autocomplete="off" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-act="qaddp">Add</button></span>`
-        : chip("qadding", "", "Add person", false)}</div>
+        : chip("qadding", "", svg("plus"), false, ` aria-label="Add person" title="Add person"`)}</div>
       ${grp ? `<div class="hint">Goes into ${esc(grp.name)}, so everyone in it sees the bill</div>` : ""}</div>
     ${split}
     ${S.trips.length && !grp ? `<div class="field full"><label for="q_trip">Trip</label><select id="q_trip"><option value="auto"${Q.trip==="auto"?" selected":""}>Pick from the date</option><option value=""${Q.trip===""?" selected":""}>None</option>${S.trips.map(x=>`<option value="${esc(x.id)}"${Q.trip===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></div>` : ""}
@@ -1905,7 +1905,7 @@ function viewSchool(){
   if (seg==="calendar") return topBar("School") + segH + calendarView();
   if (!ui.schoolDate) ui.schoolDate = today();
   const sel = ui.schoolDate, mon = addDays(sel, -dowIdx(sel)), week = Array.from({length:7}, (_,i)=>addDays(mon, i)), t = today();
-  const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
+  const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" is-today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
   const cls = classesOn(sel), weekLabel = fmtD(mon)+" – "+fmtD(week[6]);
   const mods = modList();
   const isOpen = d => d.kind==="Exam" ? d.due>=t : !d.done;
@@ -1928,27 +1928,43 @@ ${spain?`<div class="list"><button class="item sm-row" data-act="spainAdmin"><sp
    The IE academic dates only show during your exchange. */
 function dayEvents(d){
   const ev = [], w = whereOn(d);
-  classesOn(d).forEach(c=>ev.push({k:"class", h:classRow(c, d)}));
-  S.deadlines.filter(x=>x.due===d).forEach(x=>ev.push({k:x.kind==="Exam"?"exam":"due", h:deadlineRow(x)}));
-  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
+  classesOn(d).forEach(c=>ev.push({k:"class", t:c.code||c.name||"Class", h:classRow(c, d)}));
+  S.deadlines.filter(x=>x.due===d).forEach(x=>ev.push({k:x.kind==="Exam"?"exam":"due", t:x.title||x.name||"Due", h:deadlineRow(x)}));
+  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", t:tr.name, h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
   if (w && w.cc){ const region = CITY_REGION[(w.city||"").toLowerCase()];
-    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", h:`<div class="item static">${itile("Holiday")}<div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
-  if (isIE() && inTerm(d)) IE_CAL.filter(c=>c.k!=="hol" && (c.d===d || (c.e && c.d<=d && d<=c.e))).forEach(c=>ev.push({k:c.k==="break"?"brk":"term", h:calRow(c)}));
+    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", t:h.t, h:`<div class="item static">${itile("Holiday")}<div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
+  if (isIE() && inTerm(d)) IE_CAL.filter(c=>c.k!=="hol" && (c.d===d || (c.e && c.d<=d && d<=c.e))).forEach(c=>ev.push({k:c.k==="break"?"brk":"term", t:c.t||c.name||"", h:calRow(c)}));
   return ev;
 }
+function calGoto(ym){ ui.calMonth = ym; ui.calDay = ym===today().slice(0,7) ? today() : ym+"-01"; ui.calSetOn = today(); }
+function calMonthList(cur){
+  const t = today(), ym = d => d.slice(0,7), next = x => { let [y,m] = x.split("-").map(Number); m++; if (m>12){ m = 1; y++; } return y+"-"+pad(m); };
+  let a = S.settings.start ? ym(S.settings.start) : ym(t), z = S.settings.end ? ym(S.settings.end) : ym(addDays(t, 190));
+  { let [y,m] = a.split("-").map(Number); m--; if (m<1){ m = 12; y--; } a = y+"-"+pad(m); }
+  if (!S.settings.start || ym(t) < a) a = ym(t);
+  if (cur < a) a = cur; if (cur > z) z = cur;
+  const out = []; for (let x=a; x<=z && out.length<120; x=next(x)) out.push(x); return out;
+}
 function calendarView(){
-  const t = today(); if (!ui.calMonth) ui.calMonth = t.slice(0,7); if (!ui.calDay) ui.calDay = t;
-  const [y, m] = ui.calMonth.split("-").map(Number), first = ui.calMonth+"-01", lead = dowIdx(first), days = new Date(y, m, 0).getDate();
-  const cells = []; for (let i=0;i<lead;i++) cells.push(`<span></span>`);
-  for (let n=1;n<=days;n++){ const d = ui.calMonth+"-"+pad(n), ev = dayEvents(d), kinds = [...new Set(ev.map(e=>e.k))];
-    cells.push(`<button class="scal-d${d===t?" today":""}${d===ui.calDay?" on":""}${dowIdx(d)>=5?" we":""}" data-act="calDay" data-d="${d}" aria-label="${esc(fmtDW(d))}${ev.length?", "+ev.length+" things":""}"><span>${n}</span><span class="sdots">${kinds.slice(0,4).map(k=>`<b class="sd k-${k}"></b>`).join("")}</span></button>`); }
+  const t = today();
+  if (!ui.calMonth) ui.calMonth = t.slice(0,7);
+  if (!ui.calDay) ui.calDay = t;
+  // left open overnight: the selected day follows today unless another month was picked
+  if (ui.calSetOn && ui.calSetOn!==t && ui.calMonth===ui.calSetOn.slice(0,7)){ ui.calMonth = t.slice(0,7); ui.calDay = t; }
+  ui.calSetOn = t;
+  const [y, m] = ui.calMonth.split("-").map(Number), first = ui.calMonth+"-01", lead = dowIdx(first), days = new Date(y, m, 0).getDate(), rows = Math.ceil((lead+days)/7);
+  const cells = [];
+  for (let i=0;i<rows*7;i++){
+    const d = addDays(first, i-lead), out = d.slice(0,7)!==ui.calMonth, ev = dayEvents(d), n = +d.slice(8);
+    const chips = ev.slice(0,3).map(e=>`<span class="scal-e k-${e.k}">${esc(e.t||"")}</span>`).join("");
+    cells.push(`<button class="scal-d${d===t?" is-today":""}${d===ui.calDay&&d!==t?" on":""}${out?" out":""}" data-act="calDay" data-d="${d}" aria-label="${esc(fmtDW(d))}${ev.length?", "+ev.length+" things":""}"><span class="scal-n">${n}</span>${chips}${ev.length>3?`<span class="scal-more">+${ev.length-3}</span>`:""}</button>`); }
   const label = new Date(y, m-1, 1).toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  const mons = calMonthList(ui.calMonth).map((x,i,arr)=>{ const yr = x.slice(0,4), yl = x.slice(5)==="01" && i>0 ? `<span class="scal-yr">${yr}</span>` : "";
+    return yl + `<button class="scal-m${x===ui.calMonth?" on":""}" data-act="calMonth" data-m="${x}" aria-pressed="${x===ui.calMonth}">${new Date(+yr, +x.slice(5)-1, 1).toLocaleDateString("en-GB", {month:"short"})}</button>`; }).join("");
   const sel = ui.calDay, ev = dayEvents(sel), w = whereOn(sel);
-  return `<div class="card stack scal"><div class="row between"><button class="btn ghost sm" data-act="calStep" data-d="-1" aria-label="Previous month">${svg("back","sm")}</button><h3>${esc(label)}</h3><button class="btn ghost sm" data-act="calStep" data-d="1" aria-label="Next month">${svg("next","sm")}</button></div>
-    <div class="scal-grid">${DAYS.map(d=>`<span class="scal-h">${d.slice(0,1)}</span>`).join("")}${cells.join("")}</div>
-    <div class="scal-key small muted"><span><b class="sd k-class"></b>Class</span><span><b class="sd k-exam"></b>Exam</span><span><b class="sd k-due"></b>Due</span><span><b class="sd k-trip"></b>Trip</span><span><b class="sd k-hol"></b>Holiday</span></div></div>
+  return `<h2>${esc(label)}</h2><div class="scal-months">${mons}</div>
+    <div class="card scal"><div class="scal-wk">${DAYS.map(d=>`<span class="scal-h">${d.slice(0,1)}</span>`).join("")}</div><div class="scal-grid" data-swipe="cal">${cells.join("")}</div></div>
     <section class="stack"><div class="sect-head"><h2>${esc(fmtDW(sel))}</h2><span class="small muted">${esc(placeName(w))}</span></div>${ev.length?`<div class="list">${ev.map(e=>e.h).join("")}</div>`:`<div class="empty">Nothing on</div>`}</section>
-    ${isIE()?`<section class="stack"><h2>Days off for travel</h2>${freeList(6)}</section>`:""}
     <button class="btn" data-act="ics">Add to phone calendar</button>`;
 }
 
@@ -2678,10 +2694,13 @@ function worldStats(){
   const visited = new Set(), planned = new Set(), cities = new Set();
   stops.forEach(s=>{ if (!s.cc) return; if (WORLD.trip && s.home) return; if (s.status==="visited"){ visited.add(s.cc); if (s.city) cities.add(s.city.toLowerCase()+"|"+s.cc); } else if (!s.home) planned.add(s.cc); });
   visited.forEach(c=>planned.delete(c));
-  let km = 0; const byT = {};
-  for (let i=1;i<r.length;i++){ if (!legOn(r[i]) || r[i].status!=="visited") continue; const d = legKm(r[i-1], r[i]); km += d; const k = modeOf(r[i].transport); byT[k] = (byT[k]||0)+d; }
-  const cn = Object.values(cityNights()), nights = cn.reduce((a,c)=>a+c.n,0), top = cn.filter(c=>c.n>0).sort((a,b)=>b.n-a.n)[0];
-  return {visited, planned, cities, km, byT, nights, top};
+  const plannedCities = new Set();
+  stops.forEach(s=>{ if (!s.cc || !s.city || s.home || s.status==="visited") return; const k = s.city.toLowerCase()+"|"+s.cc; if (!cities.has(k)) plannedCities.add(k); });
+  let km = 0, plannedKm = 0; const byT = {};
+  for (let i=1;i<r.length;i++){ if (!legOn(r[i])) continue; const d = legKm(r[i-1], r[i]);
+    if (r[i].status==="visited"){ km += d; const k = modeOf(r[i].transport); byT[k] = (byT[k]||0)+d; } else plannedKm += d; }
+  const cn = Object.values(cityNights()), nights = cn.reduce((a,c)=>a+c.n,0), plannedNights = cn.reduce((a,c)=>a+c.planned,0), top = cn.filter(c=>c.n>0).sort((a,b)=>b.n-a.n)[0];
+  return {visited, planned, cities, km, byT, nights, top, plannedCities, plannedKm, plannedNights};
 }
 const kmText = km => km>=10000 ? Math.round(km/1000)+"k" : km>=1000 ? (km/1000).toFixed(1)+"k" : String(Math.round(km));
 function worldStatsHtml(){
@@ -2744,17 +2763,33 @@ function worldHead(){
   const trips = S.trips.filter(x=>x.start).sort((a,b)=>a.start.localeCompare(b.start)), next = trips.find(x=>x.start>=t);
   const sub = tr ? rangeText(tr.start, tr.end, true) : !trips.length ? "No trips yet" : `${trips.length} trip${trips.length===1?"":"s"}${next ? ", "+next.name+" next" : ""}`;
   const tile = (c, l, n) => `<div class="wtile ${c}"><span>${l}</span><b>${n}</b></div>`;
-  return `<div class="wc-head"><div class="wc-t"><h2>${esc(tr ? tr.name : "Your year so far")}<span class="wspin" id="mapSpin" role="status" aria-label="Finding places on the map" hidden></span></h2><span class="small muted">${esc(sub)}</span></div>
-    <div class="wc-km"><b>${kmText(s.km)}</b><span>km</span></div></div>
-    <div class="wtiles">${tile("blue","Countries",s.visited.size)}${tile("teal","Cities",s.cities.size)}${tile("sand","Nights away",s.nights)}</div>`;
+  const ahead = !s.visited.size && s.km<1 && !s.nights && (s.planned.size || s.plannedCities.size || s.plannedKm>=1 || s.plannedNights);
+  const [nC, nT, nKm, nN] = ahead ? [s.planned.size, s.plannedCities.size, s.plannedKm, s.plannedNights] : [s.visited.size, s.cities.size, s.km, s.nights];
+  return `<div class="wc-head"><div class="wc-t"><h2>${esc(tr ? tr.name : ahead ? "Your year ahead" : "Your year so far")}<span class="wspin" id="mapSpin" role="status" aria-label="Finding places on the map" hidden></span></h2><span class="small muted">${esc(sub)}</span></div>
+    <div class="wc-km"><b>${kmText(nKm)}</b><span>km</span></div></div>
+    <div class="wtiles">${tile("blue","Countries",nC)}${tile("teal","Cities",nT)}${tile("sand","Nights away",nN)}</div>`;
 }
 function worldRouteHtml(){
-  const r = routeStops().filter(x=>x.src==="stop").reverse(), undated = allStops().filter(x=>!x.date);
-  const row = x=>{ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
+  const cy = today().slice(0,4);
+  // drop a stop whose place and date are already listed, keeping the one that belongs to a trip
+  const all = routeStops().filter(x=>x.src==="stop");
+  const list = [];
+  all.forEach(x=>{ const k = list.findIndex(y=>samePlace(x,y) && x.date===y.date);
+    if (k<0) list.push(x); else if (!list[k].tripId && x.tripId) list[k] = x; });
+  const undated = allStops().filter(x=>!x.date);
+  const row = x=>{
     const act = x.src==="stop" ? `data-act="edit" data-sec="stops" data-id="${esc(x.id)}"` : `data-act="trip" data-id="${esc(x.tripId)}"`;
-    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([x.date?fmtD(x.date,{day:"numeric",month:"short",year:"numeric"}):"", x.transport?tName(x.transport):"", tr?tr.name:""].filter(Boolean).join(", "))}</div></div><span class="tag${x.status==="visited"?" good":" stamp"}">${x.status==="visited"?"Been":"Planned"}</span></button>`; };
+    const d = x.date ? fmtD(x.date, x.date.slice(0,4)===cy ? {day:"numeric",month:"short"} : {day:"numeric",month:"short",year:"numeric"}) : "";
+    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([d, x.transport?tName(x.transport):""].filter(Boolean).join(", "))}</div></div>${x.status==="visited"?`<span class="tag good">Been</span>`:""}</button>`; };
+  let body = "", last = null;
+  list.forEach(x=>{
+    if (x.tripId !== last){ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
+      if (tr) body += `</div><button class="wr-trip" data-act="trip" data-id="${esc(tr.id)}"><span>${esc(tr.name)}</span><span class="muted small">${esc(rangeText(tr.start, tr.end, true))}</span></button><div class="list">`;
+      else if (last) body += `</div><div class="list">`;
+      last = x.tripId || null; }
+    body += row(x); });
   return `<div class="row between wr-head"><h3>Your route</h3><button class="rbtn sand" data-act="add" data-sec="stops" aria-label="Add a place">${svg("plus")}</button></div>
-    ${r.length?`<div class="list">${r.map(row).join("")}</div>`:`<div class="small muted wr-empty">No places yet</div>`}
+    ${list.length?`<div class="list">${body}</div>`.replace('<div class="list"></div>',""):`<div class="small muted wr-empty">No places yet</div>`}
     ${undated.length?`<h3 class="wr-sub">Been before</h3><div class="list">${undated.map(row).join("")}</div>`:""}`;
 }
 // Room the floating card and the tab bar take, so fitting the map keeps places clear of them
@@ -3584,7 +3619,7 @@ function rangeCal(a0, b0){
   const [y, m] = RC.m.split("-").map(Number), first = RC.m+"-01", lead = dowIdx(first), n = new Date(y, m, 0).getDate(), t = today();
   const cells = []; for (let i=0;i<lead;i++) cells.push(`<span></span>`);
   for (let i=1;i<=n;i++){ const d = RC.m+"-"+pad(i), end = d===a || d===b, inR = a && b && d>a && d<b;
-    cells.push(`<button type="button" class="rc-d${end?" on":""}${inR?" in":""}${d===t?" today":""}${a&&b&&d===a&&a!==b?" first":""}${a&&b&&d===b&&a!==b?" last":""}" data-act="rcPick" data-d="${d}" aria-label="${esc(fmtDW(d))}" aria-pressed="${esc(end||!!inR)}">${i}</button>`); }
+    cells.push(`<button type="button" class="rc-d${end?" on":""}${inR?" in":""}${d===t?" is-today":""}${a&&b&&d===a&&a!==b?" first":""}${a&&b&&d===b&&a!==b?" last":""}" data-act="rcPick" data-d="${d}" aria-label="${esc(fmtDW(d))}" aria-pressed="${esc(end||!!inR)}">${i}</button>`); }
   const nDays = a && b ? daysBetween(a, b)+1 : 0;
   const head = !a ? "Tap the first day" : !b || RC.next==="end" ? `${fmtDW(a)}, now tap the last day` : `${fmtDW(a)} to ${fmtDW(b)}, ${nDays} day${nDays===1?"":"s"}`;
   const label = new Date(y, m-1, 1).toLocaleDateString("en-GB", {month:"long", year:"numeric"});
@@ -3914,7 +3949,7 @@ document.addEventListener("touchstart", e=>{ PS.on = false; const t = e.touches[
 document.addEventListener("touchend", e=>{
   if (!PS.on) return; PS.on = false; const t = e.changedTouches[0], dx = t.clientX - PS.x0, dy = t.clientY - PS.y0;
   if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)*0.6) return;
-  if (PS.k==="week") act("schoolWeek", {d: dx < 0 ? "7" : "-7"}); else act("mStep", {d: dx < 0 ? "1" : "-1"});
+  if (PS.k==="week") act("schoolWeek", {d: dx < 0 ? "7" : "-7"}); else if (PS.k==="cal") act("calStep", {d: dx < 0 ? "1" : "-1"}); else act("mStep", {d: dx < 0 ? "1" : "-1"});
   const r = document.getElementById(PS.k==="week" ? "wkRes" : "mRes"); if (r && MOTION()) r.animate([{transform:`translateX(${dx<0?24:-24}px)`, opacity:.3}, {transform:"none", opacity:1}], {duration:260, easing:EASE});
 });
 
@@ -4034,6 +4069,7 @@ function render(){
   if (was!==key){ app.scrollTop = SCROLL.mem[key] || 0; SCROLL.key = key; }
   if (ui.tab==="more" && ui.more==="map") mountMap();
   if (ui.tab==="travel" && ui.travelSeg==="world") mountWorld();
+  { const mc = app.querySelector(".scal-m.on"); if (mc) mc.scrollIntoView({inline:"center", block:"nearest"}); }
   if (ui.flash) applyPulse();
   histSync();
 }
@@ -4130,8 +4166,9 @@ function act(a, ds, el, ev){
     case "packPhoto": document.getElementById("packFile").click(); break;
     case "module": ui.tab = "school"; ui.mod = ds.k || null; if (ds.k) freshScreen(); render(); break;
     case "sSeg": ui.schoolSeg = ds.k; ui.mod = null; render(); break;
-    case "calDay": ui.calDay = ds.d; render(); break;
-    case "calStep": { const [y,m] = ui.calMonth.split("-").map(Number), d = new Date(y, m-1+Number(ds.d), 1); ui.calMonth = d.getFullYear()+"-"+pad(d.getMonth()+1); ui.calDay = ui.calMonth===today().slice(0,7) ? today() : ui.calMonth+"-01"; render(); break; }
+    case "calDay": ui.calDay = ds.d; ui.calMonth = ds.d.slice(0,7); ui.calSetOn = today(); render(); break;
+    case "calMonth": calGoto(ds.m); render(); break;
+    case "calStep": { const [y,m] = ui.calMonth.split("-").map(Number), d = new Date(y, m-1+Number(ds.d), 1); calGoto(d.getFullYear()+"-"+pad(d.getMonth()+1)); render(); break; }
     case "outline": openSheet("outline", null, {k:ds.k}, el); break;
     case "outlinePdf": document.getElementById("outlineFile").click(); break;
     case "outlineFind": { const ta = document.getElementById("ol_txt"), list = parseSessions(ta.value), msg = document.getElementById("olMsg"); if (list.length){ ta.value = sessionsText(list); if (msg) msg.textContent = `Found ${list.length} sessions`; } else if (msg) msg.textContent = "No lines starting with Session and a number"; break; }
