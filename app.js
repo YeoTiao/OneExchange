@@ -1768,7 +1768,7 @@ function viewSchool(){
   const done = S.deadlines.filter(d=>!isOpen(d)).sort((a,b)=>b.due.localeCompare(a.due));
   const spain = ccFromName(S.settings.country)==="ES" && !S.deadlines.some(x=>x.spain || x.kind==="Admin");
   return topBar("School") + segH + nextClassCard() + examCountdown() +
-    `<div class="stack" id="wkRes" data-swipe="week"><h3 class="wk-label">${esc(weekLabel)}</h3>` +
+    `<div class="stack" id="wkRes" data-swipe="week"><div class="row between wk-nav"><button class="rbtn" data-act="schoolWeek" data-d="-7" aria-label="Previous week">${svg("back")}</button><h3 class="wk-label">${esc(weekLabel)}</h3><button class="rbtn" data-act="schoolWeek" data-d="7" aria-label="Next week">${svg("next")}</button></div>` +
     `<div class="chips" role="group" aria-label="Day, swipe for another week">${chips}</div>` +
     `<section class="stack"><h2>${esc(fmtDW(sel))}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c, sel)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section></div>` +
     `<section class="stack"><h2>Modules</h2>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
