@@ -3,12 +3,23 @@
 "use strict";
 /* ---------- icons ----------
    Lucide (ISC licence), one set at one stroke. svg(name) gives an inline icon that takes the text colour. */
-const ICON_PATHS = {"check":"<path d=\"M20 6 9 17l-5-5\"/>","grip":"<path d=\"M4 7h16\"/><path d=\"M4 12h16\"/><path d=\"M4 17h16\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","back":"<path d=\"m15 18-6-6 6-6\"/>","next":"<path d=\"m9 18 6-6-6-6\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","money":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","travel":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","school":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","more":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","wallet":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","pack":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\"/><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\"/><path d=\"M10 20h4\"/><circle cx=\"16\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sos":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","book":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","gear":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","bed":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","train":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ferry":"<path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76\"/><path d=\"M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\"/><path d=\"M12 10v4\"/><path d=\"M12 2v3\"/>","bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","taxi":"<path d=\"M10 2h4\"/><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/><path d=\"M7 14h.01\"/><path d=\"M17 14h.01\"/><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>","motorbike":"<circle cx=\"5\" cy=\"17\" r=\"3\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><path d=\"M5 17h5l3-5h4l2 5\"/><path d=\"M14 7h3l2 5\"/><path d=\"M8 12h4\"/>","hike":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","walk":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","sight":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/><polygon points=\"12 2 20 7 4 7\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","cafe":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","night":"<path d=\"M8 22h8\"/><path d=\"M7 10h10\"/><path d=\"M12 15v7\"/><path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","nature":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","museum":"<line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\"/><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\"/><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\"/><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\"/>","study":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","campus":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","phone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>"};
+const ICON_PATHS = {"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","file":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","idcard":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","grip":"<path d=\"M4 7h16\"/><path d=\"M4 12h16\"/><path d=\"M4 17h16\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","back":"<path d=\"m15 18-6-6 6-6\"/>","next":"<path d=\"m9 18 6-6-6-6\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","money":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","travel":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","school":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","more":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","wallet":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","pack":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\"/><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\"/><path d=\"M10 20h4\"/><circle cx=\"16\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sos":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","book":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","gear":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","bed":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","train":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ferry":"<path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76\"/><path d=\"M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\"/><path d=\"M12 10v4\"/><path d=\"M12 2v3\"/>","bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","taxi":"<path d=\"M10 2h4\"/><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/><path d=\"M7 14h.01\"/><path d=\"M17 14h.01\"/><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>","motorbike":"<circle cx=\"5\" cy=\"17\" r=\"3\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><path d=\"M5 17h5l3-5h4l2 5\"/><path d=\"M14 7h3l2 5\"/><path d=\"M8 12h4\"/>","hike":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","walk":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","sight":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/><polygon points=\"12 2 20 7 4 7\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","cafe":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","night":"<path d=\"M8 22h8\"/><path d=\"M7 10h10\"/><path d=\"M12 15v7\"/><path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","nature":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","museum":"<line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\"/><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\"/><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\"/><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\"/>","study":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","campus":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","phone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>"};
 const svg = (name, cls) => `<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
 const I = new Proxy({}, {get:(_, k)=>svg(k)});
+// An icon tile says what kind of thing a row is; the kind is its accessible name. Colours: blue, teal, sand, rose.
+const ITILE = {Assignment:["file","rose"], Exam:["study","sand"], Admin:["file","teal"], "Visa / permit":["idcard","teal"], Flight:["plane","blue"], Stay:["bed","sand"], Trip:["map","teal"],
+  Holiday:["flag","rose"], Break:["sun","sand"], Retakes:["study","sand"], Classes:["book","blue"]};
+const itile = (kind, label) => { const [ic, c] = ITILE[kind] || ["pin","sand"]; return `<span class="itile ${c}" role="img" aria-label="${esc(label||kind)}">${svg(ic)}</span>`; };
+// The + button for the current tab; null where it has no job
+const fab = (act, label, data, icon) => `<button class="fab" data-act="${esc(act)}"${Object.entries(data||{}).map(([k,v])=>` data-${k}="${esc(v)}"`).join("")} aria-label="${esc(label)}">${svg(icon||"plus")}</button>`;
+function fabFor(){
+  if (ui.tab==="money") return fab("qlog", "Log an expense");
+  if (ui.tab==="travel" && ui.travelSeg==="trips" && !ui.openTrip && !ui.openStay) return fab("add", "Plan a trip", {sec:"trips"});
+  return "";
+}
 
 /* ---------- constants ---------- */
-const BUILD = 51;   // bump with CACHE in sw.js
+const BUILD = 52;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -50,8 +61,20 @@ async function initStore(){
   initFirebase();
   gsSync(false);
   refreshRates(false); setTimeout(runChecks, 4000);
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) watchUpdates();
 }
+// A new service worker waits until you tap Refresh; nothing swaps under you
+function watchUpdates(){
+  const sw = navigator.serviceWorker;
+  sw.register("sw.js").then(reg=>{
+    const waiting = () => { if (reg.waiting && sw.controller) updateReady(); };
+    waiting(); reg.addEventListener("updatefound", ()=>{ const w = reg.installing; if (w) w.addEventListener("statechange", ()=>{ if (w.state==="installed") waiting(); }); });
+  }).catch(()=>{});
+  sw.addEventListener("message", e=>{ if (e.data && e.data.type==="update-ready" && sw.controller) updateReady(); });
+  let reloading = false; sw.addEventListener("controllerchange", ()=>{ if (reloading || !UPDATING) return; reloading = true; location.reload(); });
+}
+let UPDATING = false;
+function applyUpdate(){ UPDATING = true; navigator.serviceWorker.getRegistration().then(reg=>{ if (reg && reg.waiting) reg.waiting.postMessage({type:"skip-waiting"}); else location.reload(); }); }
 function loadScript(src){ return new Promise((ok,bad)=>{ const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = bad; document.head.appendChild(el); }); }
 /* ---------- accounts: Google sign-in, data per user in Firestore ----------
    users/{uid}            profile (name, email, lastSeen) + settings
@@ -171,7 +194,7 @@ function syncFail(e, sec){
   const code = (e && (e.code||e.message)) || "unknown";
   SYNC.err = code==="permission-denied" ? "Your account refused the change\nThe security rules in Firebase need updating" : code==="unavailable" ? "" : "Couldn't save "+(SEC_NAME[sec]||sec||"changes")+" ("+code+")";
   if (!SYNC.err) return;
-  renderSync();
+  renderSync(); toastRetry();
   clearTimeout(SYNC.retry); SYNC.retry = setTimeout(()=>{ SYNC.retry = null; SYNC.err = null; cloudPush(SECTIONS); renderSync(); }, 20000);
 }
 function syncState(){
@@ -209,7 +232,7 @@ function cloudPush(secs){
   });
   // A refused write forgets what it sent, so the next push sends it again
   for (let i=0; i<writes.length; i+=400){ const b = db.batch(), part = writes.slice(i,i+400); part.forEach(w=>w.fn(b)); SYNC.busy++; renderSync();
-    b.commit().then(()=>{ SYNC.busy--; if (SYNC.err && !SYNC.retry) SYNC.err = null; renderSync(); }, e=>{ SYNC.busy--; part.forEach(w=>w.undo()); syncFail(e, part[0].sec); }); }
+    b.commit().then(()=>{ SYNC.busy--; if (SYNC.err && !SYNC.retry){ SYNC.err = null; if (ui.toastBtn && ui.toastBtn.act==="syncRetry"){ ui.toast = null; ui.toastBtn = null; renderToast(); } } renderSync(); }, e=>{ SYNC.busy--; part.forEach(w=>w.undo()); syncFail(e, part[0].sec); }); }
 }
 /* ---------- usernames ----------
    usernames/{name} = {uid} reserves a name (one owner each, enforced by firestore.rules);
@@ -310,10 +333,16 @@ function money(v,cur,dp){ cur = cur||S.settings.home; const n = Number(v)||0; co
 function splitNames(s){ return String(s||"").split(",").map(x=>x.trim()).filter(Boolean).filter(x=>x.toLowerCase()!=="me"); }
 const isMe = p => !p || p.trim().toLowerCase()==="me";
 // A toast can carry Undo for an expense that was just logged
-function toast(msg, undoId){ ui.toast = msg; ui.toastUndo = undoId||null; renderToast(); clearTimeout(toast.t); toast.t = setTimeout(()=>{ui.toast=null;ui.toastUndo=null;renderToast();}, undoId?5000:2200); }
+// A toast can carry Undo for an expense that was just logged, or a button of its own: toast(msg, null, {label, act, sticky})
+function toast(msg, undoId, btn){ ui.toast = msg; ui.toastUndo = undoId||null; ui.toastBtn = btn||null; renderToast(); clearTimeout(toast.t);
+  if (!(btn && btn.sticky)) toast.t = setTimeout(()=>{ui.toast=null;ui.toastUndo=null;ui.toastBtn=null;renderToast();}, undoId?5000:2200); }
 function renderToast(){ let el = document.getElementById("toast"); if (!ui.toast){ if (el) el.remove(); return; } if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; el.setAttribute("role","status"); document.body.appendChild(el);}
-  el.textContent = ui.toast; el.classList.toggle("undo", !!ui.toastUndo); el.classList.toggle("top", !!sheet);
-  if (ui.toastUndo){ const b = document.createElement("button"); b.className = "btn ghost sm"; b.dataset.act = "undoAdd"; b.dataset.id = ui.toastUndo; b.textContent = "Undo"; el.appendChild(b); } }
+  el.textContent = ui.toast; el.classList.toggle("undo", !!(ui.toastUndo || ui.toastBtn)); el.classList.toggle("top", !!sheet);
+  if (ui.toastUndo){ const b = document.createElement("button"); b.className = "btn ghost sm"; b.dataset.act = "undoAdd"; b.dataset.id = ui.toastUndo; b.textContent = "Undo"; el.appendChild(b); }
+  if (ui.toastBtn){ const b = document.createElement("button"); b.className = "btn ghost sm"; b.dataset.act = ui.toastBtn.act; b.textContent = ui.toastBtn.label; el.appendChild(b); el.dataset.act = ui.toastBtn.act; } else delete el.dataset.act; }
+// One pattern for things that need a tap: a write that did not save, and a new version waiting
+function toastRetry(){ if (ui.toast && ui.toastBtn && ui.toastBtn.act==="syncRetry") return; toast("Not saving, tap to retry", null, {label:"Retry", act:"syncRetry", sticky:true}); }
+function updateReady(){ toast("New version ready", null, {label:"Refresh", act:"swRefresh", sticky:true}); }
 
 /* ---------- form schemas ---------- */
 const curOpts = () => CURRENCIES.map(c=>[c,c]);
@@ -387,18 +416,18 @@ const SCHEMA = {
 let sheet = null; // {sec, id, preset, confirmDelete, from}
 // A sheet grows out of whatever was tapped and shrinks back into it, while the page behind steps back.
 function openSheet(sec, id, preset, from){
-  if (ui.toast){ clearTimeout(toast.t); ui.toast = null; ui.toastUndo = null; renderToast(); }
+  if (ui.toast && !ui.toastBtn){ clearTimeout(toast.t); ui.toast = null; ui.toastUndo = null; renderToast(); }
   const fromRect = from && from.getBoundingClientRect && from.closest("#app,.leaflet-popup") ? from.getBoundingClientRect() : null;
   const already = !!sheet;
   sheet = {sec, id:id||null, preset:preset||{}, confirmDelete:false};
-  renderSheet();
+  renderSheet(); histSync();
   if (!already) stage(true);
   const el = document.querySelector("#sheetRoot .sheet");
   if (el && !already) growFrom(el, fromRect);
 }
 function closeSheet(){
   const root = document.getElementById("sheetRoot"), el = root.querySelector(".sheet"), scrim = root.querySelector(".scrim");
-  const id = sheet && sheet.id; sheet = null; stage(false);
+  const id = sheet && sheet.id; sheet = null; stage(false); histSync();
   if (!el || !MOTION()){ renderSheet(); return; }
   // shrink back into the row it came from when it's still on screen, otherwise slide away
   const row = id ? document.querySelector(`#app [data-id="${CSS.escape(id)}"]`) : null;
@@ -577,10 +606,10 @@ function renderSettingsSheet(root){
 }
 
 /* ---------- views ---------- */
-const TABS = [["home","Home",I.home],["money","Money",I.money],["travel","Travel",I.travel],["school","School",I.school],["more","More",I.more]];
+const TABS = [["home","Today",I.home],["money","Money",I.money],["travel","Travel",I.travel],["school","School",I.school],["more","More",I.more]];
 function renderTabs(){
-  document.getElementById("tabs").innerHTML = TABS.map(([k,l,ic])=>`<button data-act="tab" data-k="${esc(k)}"${ui.tab===k?' aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("");
-  requestAnimationFrame(()=>moveGlass(true));
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l,ic])=>ui.tab===k ? `<button data-act="tab" data-k="${esc(k)}" aria-current="page">${ic}<span>${l}</span></button>` : `<button data-act="tab" data-k="${esc(k)}" aria-label="${esc(l)}">${ic}</button>`).join("");
+  document.getElementById("fabSlot").innerHTML = fabFor();
 }
 // The app scrolls inside #app, between a header and tab bar that never move, like a native app.
 // The browser page itself never scrolls, so on iPhone the address bar and tab bar stay put.
@@ -595,29 +624,6 @@ document.addEventListener("scroll", e=>{ const t = e.target;
   if (t && t.scrollLeft) t.scrollLeft = 0;
   if (window.scrollX) window.scrollTo(0, window.scrollY); }, {capture:true, passive:true});   // the header no longer shows save state
 document.addEventListener("scroll", e=>{ if (e.target.id!=="app") return; const el = document.getElementById("topbar"); if (el) el.classList.toggle("stuck", e.target.scrollTop>4); }, {capture:true, passive:true});
-
-/* Liquid glass lens under the current tab. It slides to the new tab, stretching mid-way like a drop of liquid. */
-function moveGlass(animate){
-  const g = document.getElementById("tabGlass"), b = document.querySelector("#tabs [aria-current]");
-  if (!g) return;
-  if (!b || !b.offsetWidth){ g.style.opacity = 0; g._pos = null; return; }
-  // the pill hugs the icon (64 x 32), not the whole tab
-  const box = g.parentElement.getBoundingClientRect(), ic = (b.querySelector("svg")||b).getBoundingClientRect();
-  const w = 64, h = 32, pos = {x: ic.left+ic.width/2-w/2-box.left, w}, prev = g._pos;
-  g._pos = pos;
-  g.style.top = (ic.top+ic.height/2-h/2-box.top)+"px";
-  g.style.width = pos.w+"px"; g.style.transform = `translateX(${pos.x}px)`; g.style.opacity = 1;
-  let motion = true; try { motion = MOTION(); } catch(e){}
-  if (!animate || !prev || !motion || Math.abs(prev.x-pos.x)<1 || !g.animate) return;
-  const span = Math.abs(pos.x-prev.x), mw = Math.max(prev.w,pos.w) + span*0.35;
-  const mc = (prev.x+prev.w/2 + pos.x+pos.w/2)/2;
-  g.animate([
-    {width: prev.w+"px", transform:`translateX(${prev.x}px) scaleY(1)`},
-    {width: mw+"px", transform:`translateX(${mc-mw/2}px) scaleY(.82)`, offset:.42},
-    {width: pos.w+"px", transform:`translateX(${pos.x}px) scaleY(1)`}
-  ], {duration:560, easing:"cubic-bezier(0.3, 1.3, 0.45, 1)"});
-}
-addEventListener("resize", ()=>moveGlass(false));
 
 function examplesBanner(){
   if (ui.tab!=="home") return "";
@@ -647,12 +653,12 @@ function viewHome(){
   // up next
   const nowStr = t+"T"+pad(new Date().getHours())+":"+pad(new Date().getMinutes());
   let next = [];
-  S.flights.filter(f=>f.dep>=nowStr).sort((a,b)=>a.dep.localeCompare(b.dep)).slice(0,1).forEach(f=>next.push({d:f.dep.slice(0,10),h:`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}"><span class="tag accent">Flight</span><div class="main"><div class="t mono">${esc(f.from)} → ${esc(f.to)}</div><div class="s">${fmtDW(f.dep)}, ${fmtTime(f.dep)} ${esc(f.num||"")}</div></div><div class="r small muted">${rel(f.dep)}</div></button>`}));
-  S.stays.filter(s=>s.checkin>=t).sort((a,b)=>a.checkin.localeCompare(b.checkin)).slice(0,1).forEach(s=>next.push({d:s.checkin,h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}"><span class="tag stamp">Stay</span><div class="main"><div class="t">${esc(s.name)}</div><div class="s">Check in ${fmtDW(s.checkin)}</div></div><div class="r small muted">${rel(s.checkin)}</div></button>`}));
+  S.flights.filter(f=>f.dep>=nowStr).sort((a,b)=>a.dep.localeCompare(b.dep)).slice(0,1).forEach(f=>next.push({d:f.dep.slice(0,10),h:`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}">${itile("Flight")}<div class="main"><div class="t mono">${esc(f.from)} → ${esc(f.to)}</div><div class="s">${fmtDW(f.dep)}, ${fmtTime(f.dep)} ${esc(f.num||"")}</div></div><div class="r small muted">${rel(f.dep)}</div></button>`}));
+  S.stays.filter(s=>s.checkin>=t).sort((a,b)=>a.checkin.localeCompare(b.checkin)).slice(0,1).forEach(s=>next.push({d:s.checkin,h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}">${itile("Stay")}<div class="main"><div class="t">${esc(s.name)}</div><div class="s">Check in ${fmtDW(s.checkin)}</div></div><div class="r small muted">${rel(s.checkin)}</div></button>`}));
   S.deadlines.filter(d=>(d.kind==="Exam"||!d.done) && d.due>=t && d.due<=addDays(t,30)).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).forEach(d=>next.push({d:d.due,h:deadlineHomeRow(d)}));
-  S.trips.filter(tr=>tr.start>=t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1).forEach(tr=>next.push({d:tr.start,h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}"><span class="tag">Trip</span><div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${fmtD(tr.start)} – ${fmtD(tr.end)}</div></div><div class="r small muted">${rel(tr.start)}</div></button>`}));
+  S.trips.filter(tr=>tr.start>=t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1).forEach(tr=>next.push({d:tr.start,h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${fmtD(tr.start)} – ${fmtD(tr.end)}</div></div><div class="r small muted">${rel(tr.start)}</div></button>`}));
   // holidays where you'll be that day, and school breaks during your exchange
-  holidaysAhead(60).slice(0,2).forEach(c=>next.push({d:c.d,h:`<div class="item static"><span class="tag ${c.brk?"accent":"bad"}">${c.brk?"Break":"Holiday"}</span><div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}${c.where && c.where.kind==="trip" ? ", "+esc(placeName(c.where)) : ""}</div></div><div class="r small muted">${rel(c.d)}</div></div>`}));
+  holidaysAhead(60).slice(0,2).forEach(c=>next.push({d:c.d,h:`<div class="item static">${itile(c.brk?"Break":"Holiday")}<div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}${c.where && c.where.kind==="trip" ? ", "+esc(placeName(c.where)) : ""}</div></div><div class="r small muted">${rel(c.d)}</div></div>`}));
   next = next.filter(n=>n.d<=addDays(t,30)).sort((a,b)=>a.d.localeCompare(b.d));
   const nextH = next.length ? `<div class="list up">${next.map(n=>n.h).join("")}</div>` : `<div class="empty">Nothing in the next 30 days<br>Add a flight, trip or deadline and it shows here</div>`;
   // documents expiring
@@ -1444,11 +1450,11 @@ function viewTravel(){
 const flightLine = f => `${esc(f.from)} → ${esc(f.to)}`;
 function flightRow(f){
   const tag = f.status==="booked" ? "" : f.status==="watching" ? ' <span class="tag stamp">Watching price</span>' : ' <span class="tag">Idea</span>';
-  return `<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}"><span class="kind-ic">${svg("plane")}</span><div class="main"><div class="t mono">${flightLine(f)}${tag}</div><div class="s">${esc([fmtD(f.dep)+" "+fmtTime(f.dep), [f.airline,f.num].filter(Boolean).join(" "), f.ref].filter(Boolean).join(", "))}</div></div><div class="r small num muted">${f.price?money(f.price,f.cur,0):""}</div></button>`;
+  return `<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}">${itile("Flight")}<div class="main"><div class="t mono">${flightLine(f)}${tag}</div><div class="s">${esc([fmtD(f.dep)+" "+fmtTime(f.dep), [f.airline,f.num].filter(Boolean).join(" "), f.ref].filter(Boolean).join(", "))}</div></div><div class="r small num muted">${f.price?money(f.price,f.cur,0):""}</div></button>`;
 }
 function stayRow(s){
   const n = daysBetween(s.checkin,s.checkout), t = today(), now = s.checkin<=t && s.checkout>t;
-  return `<button class="item" data-act="stay" data-id="${esc(s.id)}"><span class="kind-ic">${svg("bed")}</span><div class="main"><div class="t">${esc(s.name)}${now?' <span class="tag good">Staying now</span>':""}${s.status==="idea"?' <span class="tag">Shortlisted</span>':""}</div><div class="s">${esc([s.kind, fmtD(s.checkin)+" – "+fmtD(s.checkout), n+" night"+(n===1?"":"s")].filter(Boolean).join(", "))}</div></div><div class="r num small">${s.price?money(s.price,s.cur,0):""}${s.price?`<div>${s.paid?'<span class="tag good">Paid</span>':'<span class="tag bad">To pay</span>'}</div>`:""}</div></button>`;
+  return `<button class="item" data-act="stay" data-id="${esc(s.id)}">${itile("Stay")}<div class="main"><div class="t">${esc(s.name)}${now?' <span class="tag good">Staying now</span>':""}${s.status==="idea"?' <span class="tag">Shortlisted</span>':""}</div><div class="s">${esc([s.kind, fmtD(s.checkin)+" – "+fmtD(s.checkout), n+" night"+(n===1?"":"s")].filter(Boolean).join(", "))}</div></div><div class="r num small">${s.price?money(s.price,s.cur,0):""}${s.price?`<div>${s.paid?'<span class="tag good">Paid</span>':'<span class="tag bad">To pay</span>'}</div>`:""}</div></button>`;
 }
 // Route as small text with the way you travel each leg
 function routeHtml(tr){
@@ -1474,7 +1480,7 @@ function tripList(){
       return `<button class="item" data-act="mShared" data-id="${esc(g.id)}"><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${esc([g.dest, g.start?fmtD(g.start)+" – "+fmtD(g.end):"", others.length?"With "+others.join(", "):""].filter(Boolean).join(", "))}</div></div></button>`; }
     const spent = S.expenses.filter(e=>e.tripId===tr.id).reduce((s,e)=>s+myShare(e),0), live = tr.start<=t && tr.end>=t, n = daysBetween(tr.start,tr.end)+1;
     const sg = sharedOf(tr), others = sg ? (sg.members||[]).filter(m=>!sameName(m, myName())) : [];
-    return `<button class="item" data-act="trip" data-id="${esc(tr.id)}"><div class="main"><div class="t">${esc(tr.name)}${live?' <span class="tag good">Now</span>':""}</div><div class="s route-s">${routeHtml(tr)}</div><div class="s">${esc([fmtD(tr.start)+" – "+fmtD(tr.end), n+" day"+(n===1?"":"s"), others.length?"With "+others.join(", "):sg?"Shared":""].filter(Boolean).join(", "))}</div></div><div class="r small muted num">${spent?money(spent,null,0):""}${tr.budget?`<div>of ${money(tr.budget,null,0)}</div>`:""}</div></button>`; };
+    return `<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}${live?' <span class="tag good">Now</span>':""}</div><div class="s route-s">${routeHtml(tr)}</div><div class="s">${esc([fmtD(tr.start)+" – "+fmtD(tr.end), n+" day"+(n===1?"":"s"), others.length?"With "+others.join(", "):sg?"Shared":""].filter(Boolean).join(", "))}</div></div><div class="r small muted num">${spent?money(spent,null,0):""}${tr.budget?`<div>of ${money(tr.budget,null,0)}</div>`:""}</div></button>`; };
   const up = all.filter(x=>x.e>=t), past = all.filter(x=>x.e<t).reverse();
   return `<div class="row" style="gap:8px"><button class="btn primary" data-act="add" data-sec="trips" style="flex:1">Plan a trip</button>${SH.status==="ready"?`<button class="btn" data-act="add" data-sec="sharedTrips" style="flex:1">Trip with friends</button>`:""}</div>
     ${shared.length && !myName()?`<div class="banner"><span>Add the name your friends know you by</span><button class="btn sm" data-act="settings">Set my name</button></div>`:""}
@@ -1591,16 +1597,14 @@ function classRow(c, d){
 }
 function deadlineRow(d){
   const isExam = d.kind==="Exam", done = !isExam && !!d.done; const n = daysBetween(today(), d.due); const urgent = !done && n<=3;
-  const tag = d.kind==="Exam"?"bad":(d.kind==="Admin"||d.kind==="Visa / permit")?"stamp":"accent";
   const check = isExam ? `<span class="check" style="visibility:hidden" aria-hidden="true"></span>` : `<button class="check${done?" on":""}" data-act="toggle" data-sec="deadlines" data-id="${esc(d.id)}" aria-label="Mark ${esc(d.title)} ${done?"not done":"done"}">${done?TICK():""}</button>`;
-  return `<div class="item${done?" done":""}" style="cursor:default">${check}
-    <button class="main plain" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}${d.weight?` <span class="muted small">${esc(d.weight)}</span>`:""}</div><div class="s"><span class="tag ${tag}">${esc(d.kind)}</span> ${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></button>
+  return `<div class="item${done?" done":""}" style="cursor:default">${check}${itile(d.kind)}
+    <button class="main plain" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}${d.weight?` <span class="muted small">${esc(d.weight)}</span>`:""}</div><div class="s">${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></button>
     <div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${done?"done":rel(d.due)}</div></div>`;
 }
 function deadlineHomeRow(d){
   const n = daysBetween(today(), d.due); const urgent = (d.kind==="Exam" || !d.done) && n<=3;
-  const tag = d.kind==="Exam"?"bad":(d.kind==="Admin"||d.kind==="Visa / permit")?"stamp":"accent";
-  return `<button class="item" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><span class="tag ${tag}">${esc(d.kind)}</span><div class="main"><div class="t">${esc(d.title)}</div><div class="s">${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></div><div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${rel(d.due)}</div></button>`;
+  return `<button class="item" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}">${itile(d.kind)}<div class="main"><div class="t">${esc(d.title)}</div><div class="s">${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></div><div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${rel(d.due)}</div></button>`;
 }
 const exams = () => S.deadlines.filter(d=>d.kind==="Exam" && d.due>=today());
 // An exam during a trip, or the day after it ends
@@ -1669,9 +1673,9 @@ function dayEvents(d){
   const ev = [], w = whereOn(d);
   classesOn(d).forEach(c=>ev.push({k:"class", h:classRow(c, d)}));
   S.deadlines.filter(x=>x.due===d).forEach(x=>ev.push({k:x.kind==="Exam"?"exam":"due", h:deadlineRow(x)}));
-  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}"><span class="tag">Trip</span><div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
+  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
   if (w && w.cc){ const region = CITY_REGION[(w.city||"").toLowerCase()];
-    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", h:`<div class="item static"><span class="tag bad">Holiday</span><div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
+    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", h:`<div class="item static">${itile("Holiday")}<div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
   if (isIE() && inTerm(d)) IE_CAL.filter(c=>c.k!=="hol" && (c.d===d || (c.e && c.d<=d && d<=c.e))).forEach(c=>ev.push({k:c.k==="break"?"brk":"term", h:calRow(c)}));
   return ev;
 }
@@ -1815,7 +1819,7 @@ const MORE = [
   ["settings","Settings & backup",I.gear,"Dates, currencies, rates, export"]
 ];
 function viewMore(){
-  if (!ui.more) return topBar("More") + examplesBanner() + `<div class="list more-list">${MORE.map(([k,l,ic])=>`<button class="item" data-act="more" data-k="${esc(k)}"><span class="kind-ic">${ic}</span><span class="main t">${l}</span>${svg("next","sm chev")}</button>`).join("")}</div><div class="row between small muted app-ver"><span>Version ${BUILD}</span><button class="btn ghost sm" data-act="refreshApp">Refresh app</button></div><p class="small muted credit">Home photo: <a href="https://commons.wikimedia.org/wiki/File:Vallee-brouillard.jpg" target="_blank" rel="noopener">Vallée de brouillard</a> by Thomas Bresson, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
+  if (!ui.more) return topBar("More") + examplesBanner() + `<div class="list more-list">${MORE.map(([k,l,ic])=>`<button class="item" data-act="more" data-k="${esc(k)}"><span class="kind-ic">${ic}</span><span class="main t">${l}</span>${svg("next","sm chev")}</button>`).join("")}</div><div class="row between small muted app-ver"><span>Version ${BUILD}</span><button class="btn ghost sm" data-act="refreshApp">Refresh app</button></div>`;
   const back = `<button class="btn sm back" data-act="more" data-k="">${svg("back","sm")}More</button>`;
   const k = ui.more, meta = MORE.find(x=>x[0]===k);
   if (!meta){ ui.more = null; return viewMore(); }
@@ -2908,8 +2912,8 @@ function freeBlocks(){
   return out.sort((x,y)=>x.a.localeCompare(y.a));
 }
 function calRow(c){
-  const tag = c.k==="hol"?'<span class="tag bad">Holiday</span>':c.k==="break"?'<span class="tag accent">Break</span>':c.k==="exam"?'<span class="tag stamp">Retakes</span>':'<span class="tag">Classes</span>';
-  return `<div class="item static"><div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}</div></div><div class="r">${tag}<div class="small muted">${c.d>=today()?rel(c.d):""}</div></div></div>`;
+  const kind = c.k==="hol"?"Holiday":c.k==="break"?"Break":c.k==="exam"?"Retakes":"Classes";
+  return `<div class="item static">${itile(kind)}<div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}</div></div><div class="r small muted">${c.d>=today()?rel(c.d):""}</div></div>`;
 }
 function freeList(limit){
   const t = today(), st = S.settings; const bl = freeBlocks().filter(b=>b.b>=t && (!st.start || b.b>=st.start) && (!st.end || b.a<=st.end) && !examClash(b.a, addDays(b.b,-1))).slice(0,limit||99);
@@ -3500,7 +3504,7 @@ function transition(kind, from, update, findTarget){
     update();
     const to = findTarget && findTarget(); if (to) to.style.viewTransitionName = "expand";
   });
-  t.finished.finally(()=>{ delete html.dataset.vt; document.querySelectorAll("#app, #app [style*=view-transition-name]").forEach(x=>x.style.viewTransitionName = ""); });
+  t.finished.finally(()=>{ delete html.dataset.vt; document.querySelectorAll("#app, #app [style*=view-transition-name]").forEach(x=>x.style.viewTransitionName = ""); }).catch(()=>{}); t.ready.catch(()=>{}); t.updateCallbackDone.catch(()=>{});
 }
 const FADE_ACTS = new Set(["tab","tseg","tripSeg","shSeg","day","month","mView","mStep"]);
 function navigate(a, ds, el, run){
@@ -3595,7 +3599,7 @@ function swipeEnd(){
   if (!SW.on) return; SW.on = false; const app = SC(); app.style.transition = "";
   if (!SW.go){ app.style.transform = ""; return; }
   const dx = SW.dx; app.style.transform = "";
-  if (dx > Math.min(110, innerWidth*0.28)){ const k = swipeBackTo(); ui.mScreen = k==="dash" ? null : k; render(); if (MOTION()) [...app.children].forEach(el=>el.animate([{transform:"translateX(-28px)", opacity:.4}, {transform:"none", opacity:1}], {duration:280, easing:EASE})); }
+  if (dx > Math.min(110, innerWidth*0.28)){ HS.anim = true; goBack(); }
   else if (MOTION()) app.animate([{transform:`translateX(${dx}px)`}, {transform:"none"}], {duration:260, easing:EASE});
 }
 document.addEventListener("touchend", swipeEnd); document.addEventListener("touchcancel", swipeEnd);
@@ -3609,6 +3613,48 @@ function applyPulse(){
   box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
   box.addEventListener("animationend", ()=>box.classList.remove("pulse"), {once:true});
 }
+
+/* ---------- back button ----------
+   Every level you open (a detail page, a sub-screen, a sheet) is one history entry, so the phone's Back
+   (and the Money edge swipe) closes the sheet or goes up one level instead of leaving the app.
+   histSync() keeps the number of entries equal to how deep the app is, after every render. */
+const HS = {n:0, skip:0, anim:false};
+function navDepth(){
+  let d = sheet ? 1 : 0;
+  switch (ui.tab){
+    case "money": d += ui.mScreen ? (ui.mScreen==="group" ? 2 : 1) : 0; break;
+    case "travel": if (ui.travelSeg==="trips") d += ui.openStay ? (ui.openTrip ? 2 : 1) : ui.openTrip ? 1 : 0; else if (ui.travelSeg==="friends" && SH.open) d += 1; break;
+    case "more": d += ui.more ? (ui.packList ? 2 : 1) : 0; break;
+    case "school": d += ui.mod ? 1 : 0; break;
+  }
+  return d;
+}
+// go up one level: close the sheet, or do what the page's own Back button does
+function backOne(){
+  if (sheet){ closeSheet(); return; }
+  const go = (a, ds) => navigate(a, ds, null, ()=>act(a, ds, null));
+  switch (ui.tab){
+    case "money": if (ui.mScreen) go("mScreen", {k: swipeBackTo()}); break;
+    case "travel": if (ui.openStay) go("stay", {id:""}); else if (ui.travelSeg==="trips" && ui.openTrip) go("trip", {id:""}); else if (SH.open) go("shOpen", {id:""}); break;
+    case "more": if (ui.packList) go("packBack", {}); else if (ui.more) go("more", {k:""}); break;
+    case "school": if (ui.mod) go("module", {k:""}); break;
+  }
+}
+function histSync(){
+  const d = navDepth();
+  while (HS.n < d){ HS.n++; history.pushState({xd:HS.n}, ""); }
+  if (HS.n > d){ const k = HS.n - d; HS.n = d; HS.skip++; history.go(-k); }
+}
+const goBack = () => { if (HS.n > 0) history.back(); else backOne(); };
+addEventListener("popstate", e=>{
+  if (HS.skip > 0){ HS.skip--; return; }
+  const to = (e.state && e.state.xd) || 0;
+  if (to > HS.n){ HS.skip++; history.go(HS.n - to); return; }   // forward: not a thing here
+  HS.n = to;
+  for (let i=0; i<4 && navDepth() > to; i++) backOne();
+  if (HS.anim){ HS.anim = false; if (MOTION()) [...SC().children].forEach(el=>el.animate([{transform:"translateX(-28px)", opacity:.4}, {transform:"none", opacity:1}], {duration:280, easing:EASE})); }
+  histSync();
+});
 
 /* ---------- render + events ---------- */
 const SCROLL = {key:null, mem:{}};
@@ -3645,6 +3691,7 @@ function render(){
   if (ui.tab==="more" && ui.more==="map") mountMap();
   if (ui.tab==="travel" && ui.travelSeg==="world") mountWorld();
   if (ui.flash) applyPulse();
+  histSync();
 }
 document.addEventListener("click", ev=>{
   const el = ev.target.closest("[data-act]"); if (!el) return;
@@ -3658,6 +3705,8 @@ const QACTS = new Set(["qcopy","qk","qcat","qdate","qpw","qgroup","qperson","qad
 function act(a, ds, el, ev){
   if (QACTS.has(a)){ if (sheet && sheet.sec==="qlog") qAct(a, ds); return; }
   switch(a){
+    case "syncRetry": SYNC.err = null; clearTimeout(SYNC.retry); SYNC.retry = null; ui.toast = null; ui.toastBtn = null; renderToast(); cloudPush(SECTIONS); renderSync(); break;
+    case "swRefresh": applyUpdate(); break;
     case "syncInfo": toast(SYNC.err || (syncState()==="offline" ? "You're offline\nChanges are kept on this phone and upload when you're back online" : "Uploading your changes")); break;
     case "qlog": openSheet("qlog", null, ds.d ? {date:ds.d} : {}, el); break;
     case "undoAdd": { const id = ds.id;
