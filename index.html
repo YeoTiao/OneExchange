@@ -193,9 +193,12 @@ nav.tabs .tabrow button:focus-visible,.fab:focus-visible{outline:2px solid #FFF8
 .btn.sm{padding:4px 14px;font-size:.8125rem;min-height:44px}
 .btn:focus-visible,.chip:focus-visible,.item:focus-visible,.tile:focus-visible,.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* a choice of two to four: a recessed track with the chosen one raised */
-.seg{display:flex;background:var(--sunk);border-radius:var(--r-ctl);padding:3px;gap:2px;overflow-x:auto}
-.seg button{flex:1;border:0;background:none;border-radius:11px;padding:6px 14px;min-height:44px;cursor:pointer;font-weight:500;font-size:.875rem;color:var(--muted);white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
-.seg button[aria-pressed="true"]{background:var(--accent-hover);color:var(--on-accent);box-shadow:none}
+.seg{display:flex;background:var(--sunk);border-radius:var(--r-ctl);padding:3px;gap:2px;overflow-x:auto;position:relative;--segp:3px}
+.seg::before{content:"";position:absolute;top:var(--segp);bottom:var(--segp);left:0;width:var(--sw,0px);transform:translateX(var(--sx,0px));border-radius:11px;background:var(--accent-hover);pointer-events:none;transition:transform .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1)}
+.seg.seg-ni::before{transition:none}
+.seg button{position:relative;z-index:1;flex:1;border:0;background:none;border-radius:11px;padding:6px 14px;min-height:44px;cursor:pointer;font-weight:500;font-size:.875rem;color:var(--muted);white-space:nowrap;transition:color .2s var(--ease)}
+.seg button[aria-pressed="true"]{background:transparent;color:var(--on-accent);box-shadow:none}
+@media (prefers-reduced-motion:reduce){.seg::before,.seg button{transition:none}}
 /* chips: the chosen one is filled with ink */
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .chips[aria-label^="Day"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:visible}
@@ -385,7 +388,7 @@ html[data-vt=expand]::view-transition-new(root),html[data-vt=collapse]::view-tra
 .stackbar i.soft{background:var(--accent);opacity:.38}
 .stackbar.seg-bar{height:10px;gap:2px;background:none}
 .stackbar.seg-bar i{min-width:3px}
-.seg.mini{padding:2px;flex:none}
+.seg.mini{padding:2px;flex:none;--segp:2px}
 .seg.mini button{padding:3px 10px;min-height:44px;font-size:.75rem}
 .where-row{display:grid;grid-template-columns:8px 1fr 40px 72px;gap:10px;align-items:center;font-size:.875rem;background:none;border:0;padding:2px 0;color:var(--fg);text-align:left;cursor:pointer;width:100%}
 .where-row .num:last-child{text-align:right}
