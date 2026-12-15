@@ -177,7 +177,12 @@ nav.tabs .in{display:flex;align-items:center;gap:10px;width:100%;max-width:560px
 nav.tabs .tabrow{pointer-events:auto;flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:var(--tabh);padding:6px;border-radius:28px;background:var(--accent);box-shadow:0 10px 28px rgba(110,63,18,.35)}
 nav.tabs .tabrow button{flex:none;min-width:44px;height:44px;border:0;background:none;border-radius:22px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.9375rem;font-weight:600;color:#FFF3E3;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
 nav.tabs .tabrow button svg{width:22px;height:22px;margin:0}
-nav.tabs .tabrow button[aria-current="page"]{background:#FFF8EF;color:var(--accent-hover);padding:0 16px}
+nav.tabs .tabrow button[aria-current="page"]{background:none;color:var(--accent-hover);padding:0 16px}
+nav.tabs .tabrow{position:relative}
+nav.tabs .tabrow::before{content:"";position:absolute;left:0;top:50%;height:44px;margin-top:-22px;width:var(--tw,0);transform:translateX(var(--tx,0));background:#FFF8EF;border-radius:22px;transition:transform .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1)}
+nav.tabs .tabrow.tab-ni::before{transition:none}
+nav.tabs .tabrow button{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){nav.tabs .tabrow::before{transition:none}}
 nav.tabs .tabrow button:focus-visible,.fab:focus-visible{outline:2px solid #FFF8EF;outline-offset:2px;box-shadow:0 0 0 4px var(--focus)}
 #fabSlot{display:contents}
 

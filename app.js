@@ -806,9 +806,21 @@ function renderSettingsSheet(root){
 
 /* ---------- views ---------- */
 const TABS = [["home","Today",I.home],["money","Money",I.money],["travel","Travel",I.travel],["school","School",I.school],["more","More",I.more]];
+// The white pill in the tab bar glides to the new tab and the icons slide into their new places
 function renderTabs(){
-  document.getElementById("tabs").innerHTML = TABS.map(([k,l,ic])=>ui.tab===k ? `<button data-act="tab" data-k="${esc(k)}" aria-current="page">${ic}<span>${l}</span></button>` : `<button data-act="tab" data-k="${esc(k)}" aria-label="${esc(l)}">${ic}</button>`).join("");
+  const row = document.getElementById("tabs"), was = new Map(), wasOn = row.querySelector('[aria-current="page"]');
+  row.querySelectorAll("button").forEach(b=>was.set(b.dataset.k, b.getBoundingClientRect()));
+  const pill = wasOn ? {k:wasOn.dataset.k, x:wasOn.offsetLeft, w:wasOn.offsetWidth} : null;
+  row.innerHTML = TABS.map(([k,l,ic])=>ui.tab===k ? `<button data-act="tab" data-k="${esc(k)}" aria-current="page">${ic}<span>${l}</span></button>` : `<button data-act="tab" data-k="${esc(k)}" aria-label="${esc(l)}">${ic}</button>`).join("");
   document.getElementById("fabSlot").innerHTML = fabFor();
+  const on = row.querySelector('[aria-current="page"]'); if (!on) return;
+  const x = on.offsetLeft, w = on.offsetWidth, anim = MOTION() && pill && pill.k!==on.dataset.k;
+  row.classList.add("tab-ni"); row.style.setProperty("--tx", (anim ? pill.x : x)+"px"); row.style.setProperty("--tw", (anim ? pill.w : w)+"px");
+  void row.offsetWidth; row.classList.remove("tab-ni"); void row.offsetWidth;
+  if (!anim) return;
+  row.style.setProperty("--tx", x+"px"); row.style.setProperty("--tw", w+"px");
+  row.querySelectorAll("button").forEach(b=>{ const o = was.get(b.dataset.k); if (!o) return; const n = b.getBoundingClientRect(), dx = (o.left+o.width/2) - (n.left+n.width/2);
+    if (Math.abs(dx) > .5) b.animate([{transform:`translateX(${dx}px)`}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.3,.7,.2,1)"}); });
 }
 // The app scrolls inside #app, between a header and tab bar that never move, like a native app.
 // The browser page itself never scrolls, so on iPhone the address bar and tab bar stay put.
