@@ -382,6 +382,7 @@ function exitDemo(){
   ui.tab = "home"; ui.more = null; ui.openTrip = null; ui.openStay = null; closeSheet(); freshScreen(); render();
 }
 function paintDemo(){
+  document.body.classList.toggle("demo", DEMO.on);
   let el = document.getElementById("demoPill");
   if (!DEMO.on){ if (el) el.remove(); return; }
   if (!el){ el = document.createElement("div"); el.id = "demoPill"; el.className = "demo-pill"; el.innerHTML = `<span>Demo</span><button data-act="demoExit" aria-label="Exit the demo">Exit</button>`; document.body.appendChild(el); }
