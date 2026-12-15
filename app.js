@@ -4,6 +4,7 @@
 /* ---------- icons ----------
    Lucide (ISC licence), one set at one stroke. svg(name) gives an inline icon that takes the text colour. */
 const ICON_PATHS = {"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","file":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","idcard":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","grip":"<path d=\"M4 7h16\"/><path d=\"M4 12h16\"/><path d=\"M4 17h16\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","back":"<path d=\"m15 18-6-6 6-6\"/>","next":"<path d=\"m9 18 6-6-6-6\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","money":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","travel":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","school":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","more":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","wallet":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","pack":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\"/><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\"/><path d=\"M10 20h4\"/><circle cx=\"16\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sos":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","book":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","gear":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","bed":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","train":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ferry":"<path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76\"/><path d=\"M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\"/><path d=\"M12 10v4\"/><path d=\"M12 2v3\"/>","bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","taxi":"<path d=\"M10 2h4\"/><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/><path d=\"M7 14h.01\"/><path d=\"M17 14h.01\"/><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>","motorbike":"<circle cx=\"5\" cy=\"17\" r=\"3\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><path d=\"M5 17h5l3-5h4l2 5\"/><path d=\"M14 7h3l2 5\"/><path d=\"M8 12h4\"/>","hike":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","walk":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","sight":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/><polygon points=\"12 2 20 7 4 7\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","cafe":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","night":"<path d=\"M8 22h8\"/><path d=\"M7 10h10\"/><path d=\"M12 15v7\"/><path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","nature":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","museum":"<line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\"/><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\"/><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\"/><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\"/>","study":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","campus":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","phone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>"};
+Object.assign(ICON_PATHS, {layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>', locate:'<line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>', chevdown:'<path d="m6 9 6 6 6-6"/>', chevup:'<path d="m18 15-6-6-6 6"/>'});
 const svg = (name, cls) => `<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
 const I = new Proxy({}, {get:(_, k)=>svg(k)});
 // An icon tile says what kind of thing a row is; the kind is its accessible name. Colours: blue, teal, sand, rose.
@@ -18,12 +19,13 @@ function fabFor(){
     if (!ui.openTrip) return fab("add", "Plan a trip", {sec:"trips"});
     return S.trips.some(x=>x.id===ui.openTrip) ? fab("tripAdd", "Add to this trip", {trip:ui.openTrip}) : "";
   }
+  if (ui.tab==="travel" && ui.travelSeg==="world") return fab("posterMenu", "Share map", null, "share");
   if (ui.tab==="travel" && ui.travelSeg==="friends" && SH.open && shTrip(SH.open)) return fab("tripAdd", "Add to this trip", {shared:SH.open});
   return "";
 }
 
 /* ---------- constants ---------- */
-const BUILD = 53;   // bump with CACHE in sw.js
+const BUILD = 54;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -473,6 +475,8 @@ function drawSheet(){
   if (sheet.sec === "outline") return renderOutlineSheet(root);
   if (sheet.sec === "icsImport") return renderIcsSheet(root);
   if (sheet.sec === "packPaste") return renderPackPaste(root);
+  if (sheet.sec === "mapFilter") return renderMapFilter(root);
+  if (sheet.sec === "mapShare") return renderMapShare(root);
   if (sheet.sec === "qlog") return renderQuickLog(root);
   if (sheet.sec === "budget") return renderBudgetSheet(root);
   const sc = SCHEMA[sheet.sec]; const shared = sheet.sec.startsWith("shared");
@@ -1482,7 +1486,7 @@ function viewTravel(){
   let body = "";
   if (seg==="trips") body = ui.openStay ? stayView(ui.openStay) : ui.openTrip ? tripDetail(ui.openTrip) : tripList();
   if (seg==="friends") body = friendsView();
-  if (seg==="world") body = viewWorld();
+  if (seg==="world") return viewWorld(segH);
   // inside a trip the trip has its own header, so no Travel title or Trips/Map switch
   const inside = (ui.travelSeg==="trips" && ui.openTrip && !ui.openStay) || (ui.travelSeg==="friends" && SH.open && SH.status==="ready" && shTrip(SH.open));
   return (inside ? "" : topBar("Travel") + examplesBanner() + segH) + body;
@@ -2191,7 +2195,7 @@ function geoNext(){
   }, 1100);
   paintMapMsg();
 }
-function paintMapMsg(){ const el = document.getElementById("mapMsg"); if (!el) return; const n = MAP.queue.length + (MAP.timer?1:0); el.textContent = n ? `Finding ${n} place${n>1?"s":""} on the map…` : ""; }
+function paintMapMsg(){ const el = document.getElementById("mapSpin"); if (el) el.hidden = !(MAP.queue.length || MAP.timer); }
 function drawMarkers(){
   if (!MAP.map) return; MAP.layer.clearLayers(); const pts = [];
   mapItems().forEach(it=>{ const g = GEO[it.q]; if (!g) return; pts.push(g);
@@ -2467,7 +2471,7 @@ function worldStatsHtml(){
     ${byT||s.top?`<div class="row" style="flex-wrap:wrap;gap:8px">${byT}${s.top?`<span class="tag accent">Most nights: ${esc(s.top.name)}</span>`:""}</div>`:""}`;
 }
 function haversine(a,b){ const R=6371, toR=x=>x*Math.PI/180, dLa=toR(b[0]-a[0]), dLo=toR(b[1]-a[1]); const h = Math.sin(dLa/2)**2 + Math.cos(toR(a[0]))*Math.cos(toR(b[0]))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
-const WORLD = {topo:null, geo:null, centers:{}, map:null, layer:null, loading:null, off:{}, planned:true, trip:"", frame:"europe"};
+const WORLD = {topo:null, geo:null, centers:{}, map:null, layer:null, loading:null, off:{}, planned:true, trip:"", frame:"europe", fmt:"story", open:false};
 function stopQuery(s){ return s.q || (s.city ? s.city+(s.cc?", "+ccName(s.cc):"") : ""); }
 function stopLL(s){ const q = stopQuery(s); if (q && Array.isArray(GEO[q])) return GEO[q]; return s.cc && WORLD.centers[s.cc] || null; }
 async function loadWorld(){
@@ -2510,13 +2514,46 @@ function modeSwatch(m){
     : `<path d="M${st.dot?4:2} 6h32" stroke="${st.c}" stroke-width="${st.w}"${dash}${cap}/>`;
   return `<svg class="mode-sw" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true">${body}</svg>`;
 }
+// The card at the top of the map: what the map is showing, and the totals for it
+function worldHead(){
+  const s = worldStats(), t = today(), tr = WORLD.trip && S.trips.find(x=>x.id===WORLD.trip);
+  const trips = S.trips.filter(x=>x.start).sort((a,b)=>a.start.localeCompare(b.start)), next = trips.find(x=>x.start>=t);
+  const sub = tr ? rangeText(tr.start, tr.end, true) : !trips.length ? "No trips yet" : `${trips.length} trip${trips.length===1?"":"s"}${next ? ", "+next.name+" next" : ""}`;
+  const tile = (c, l, n) => `<div class="wtile ${c}"><span>${l}</span><b>${n}</b></div>`;
+  return `<div class="wc-head"><div class="wc-t"><h2>${esc(tr ? tr.name : "Your year so far")}<span class="wspin" id="mapSpin" role="status" aria-label="Finding places on the map" hidden></span></h2><span class="small muted">${esc(sub)}</span></div>
+    <div class="wc-km"><b>${kmText(s.km)}</b><span>km</span></div></div>
+    <div class="wtiles">${tile("blue","Countries",s.visited.size)}${tile("teal","Cities",s.cities.size)}${tile("sand","Nights away",s.nights)}</div>`;
+}
+function worldRouteHtml(){
+  const r = routeStops().filter(x=>x.src==="stop").reverse(), undated = allStops().filter(x=>!x.date);
+  const row = x=>{ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
+    const act = x.src==="stop" ? `data-act="edit" data-sec="stops" data-id="${esc(x.id)}"` : `data-act="trip" data-id="${esc(x.tripId)}"`;
+    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([x.date?fmtD(x.date,{day:"numeric",month:"short",year:"numeric"}):"", x.transport?tName(x.transport):"", tr?tr.name:""].filter(Boolean).join(", "))}</div></div><span class="tag${x.status==="visited"?" good":" stamp"}">${x.status==="visited"?"Been":"Planned"}</span></button>`; };
+  return `<div class="row between wr-head"><h3>Your route</h3><button class="rbtn sand" data-act="add" data-sec="stops" aria-label="Add a place">${svg("plus")}</button></div>
+    ${r.length?`<div class="list">${r.map(row).join("")}</div>`:`<div class="small muted wr-empty">No places yet</div>`}
+    ${undated.length?`<h3 class="wr-sub">Been before</h3><div class="list">${undated.map(row).join("")}</div>`:""}`;
+}
+// Room the floating card and the tab bar take, so fitting the map keeps places clear of them
+function wPad(){ const c = document.getElementById("wcard"), top = c && !WORLD.open ? Math.min(c.getBoundingClientRect().bottom, 300) + 14 : 250; return {paddingTopLeft:[20, top], paddingBottomRight:[20, 120]}; }
+function wFit(pts, maxZoom){ if (!WORLD.map) return; const b = pts && pts.length ? window.L.latLngBounds(pts) : null; if (b) WORLD.map.fitBounds(b, Object.assign({maxZoom: maxZoom||5}, wPad())); else WORLD.map.setView([45,10], 3); }
+function wLocate(){
+  if (!WORLD.map) return;
+  const w = whereOn(today()), ll = w && (w.city||w.cc) ? stopLL({city:w.city, cc:w.cc}) : null;
+  if (ll) wFit([ll], 6); else wFit(mapRoute().map(stopLL).filter(Boolean));
+}
+function wCardSync(){
+  const sc = document.getElementById("wscreen"), r = document.getElementById("wroute"), h = document.querySelector(".wc-handle"); if (!sc) return;
+  sc.classList.toggle("open", WORLD.open); if (r) r.hidden = !WORLD.open;
+  if (h){ h.setAttribute("aria-expanded", String(WORLD.open)); h.setAttribute("aria-label", WORLD.open ? "Hide your route" : "Show your route"); h.firstElementChild.innerHTML = svg(WORLD.open ? "chevup" : "chevdown"); }
+}
+function wCardToggle(){ WORLD.open = !WORLD.open; wCardSync(); }
+const wLabel = st => st.city || ccName(st.cc) || "";
 function drawWorld(){
   if (!WORLD.map || !WORLD.geo) return;
-  const css = getComputedStyle(document.documentElement), acc = css.getPropertyValue("--accent").trim()||"#FF6B4A", line3 = css.getPropertyValue("--line-strong").trim()||"#3a342e", sunk = css.getPropertyValue("--surface2").trim()||"#1b1815";
-  const s = worldStats(), sEl = document.getElementById("wstats"); if (sEl) sEl.innerHTML = worldStatsHtml();
+  const s = worldStats(), hEl = document.getElementById("wcHead"); if (hEl){ hEl.innerHTML = worldHead(); paintMapMsg(); }
   WORLD.layer.clearLayers();
   window.L.geoJSON(WORLD.geo, {style:f=>{ const cc = f.properties.a2, v = s.visited.has(cc), p = s.planned.has(cc);
-    return {color: v||p ? acc : line3, weight: v?1:p?1:.5, dashArray: p?"3 3":null, fillColor: v||p ? acc : sunk, fillOpacity: v?.85:p?.28:1}; },
+    return v ? {color:"#9A5A1C", weight:1, fillColor:"#D9A768", fillOpacity:.55} : p ? {color:"#9A5A1C", weight:1, dashArray:"3 3", fillColor:"#E9CFA6", fillOpacity:.6} : {color:"#D9CBB3", weight:.6, fillColor:"#F3ECE0", fillOpacity:1}; },
     onEachFeature:(f,l)=>{ const cc = f.properties.a2; l.bindTooltip(flag(cc)+" "+(ccName(cc)||f.properties.name)+(s.visited.has(cc)?", visited":s.planned.has(cc)?", planned":""), {sticky:true}); }
   }).addTo(WORLD.layer);
   const r = mapRoute(); const pts = [];
@@ -2525,26 +2562,28 @@ function drawWorld(){
       if (a && (a[0]!==ll[0] || a[1]!==ll[1])){ const m = modeOf(st.transport), line = m==="flight" ? arc(a, ll) : MODE_LINE[m] && MODE_LINE[m].wave ? wavyLL(a, ll) : [a, ll], planned = st.status!=="visited";
         legLines(line, m, planned).forEach(l=>l.addTo(WORLD.layer)); } }
   });
-  // one dot per place, sized by nights spent there
+  // one label per place: home is the exchange city, blue plane for trips still to come, teal pin for places you've been
   const nights = cityNights(), seen = new Map();
   r.forEach(st=>{ const ll = stopLL(st); if (!ll) return; const key = ll.join(","); if (!seen.has(key)) seen.set(key, {ll, st, list:[]}); seen.get(key).list.push(st); });
   if (!WORLD.trip) allStops().filter(x=>!x.date).forEach(st=>{ const ll = stopLL(st); if (!ll) return; const key = ll.join(","); if (!seen.has(key)) seen.set(key, {ll, st, list:[st]}); });
-  seen.forEach(({ll,st,list})=>{ const planned = list.every(x=>x.status!=="visited") && !st.home;
-    const n = (nights[(st.city||ccName(st.cc)).toLowerCase()+"|"+st.cc]||{}).n||0, d = st.home ? 20 : Math.min(30, 12 + Math.round(Math.sqrt(n)*4));
-    window.L.marker(ll, {icon:window.L.divIcon({className:"stop-dot"+(planned?" planned":"")+(st.home?" home":""), html:st.home?"★":"", iconSize:[d,d]})}).addTo(WORLD.layer)
+  seen.forEach(({ll,st,list})=>{ const planned = list.every(x=>x.status!=="visited") && !st.home, kind = st.home ? "home" : planned ? "planned" : "visited";
+    const n = (nights[(st.city||ccName(st.cc)).toLowerCase()+"|"+st.cc]||{}).n||0;
+    window.L.marker(ll, {icon:window.L.divIcon({className:"wm-wrap", html:`<span class="wm ${kind}">${svg(kind==="home"?"home":kind==="planned"?"plane":"pin")}<b>${esc(wLabel(st))}</b></span>`, iconSize:[0,0]}), keyboard:true, title:wLabel(st)}).addTo(WORLD.layer)
       .bindPopup(`<b>${flag(st.cc)} ${esc(st.city||ccName(st.cc))}</b>${n?`<br>${n} night${n===1?"":"s"}`:""}<br>${list.filter(x=>x.date).map(x=>`${fmtD(x.date,{day:"numeric",month:"short",year:"numeric"})}${x.transport?", "+tName(x.transport):""}`).join("<br>")||"Visited"}`); });
-  if (!WORLD.fitted){ WORLD.fitted = true; const b = WORLD.frame==="europe" && !WORLD.trip ? window.L.latLngBounds([[36,-10],[60,30]]) : pts.length>1 ? window.L.latLngBounds(pts) : null; if (b) WORLD.map.fitBounds(b, {padding:[30,30], maxZoom:5}); else WORLD.map.setView([45,10], 3); }
+  if (!WORLD.fitted){ WORLD.fitted = true; if (WORLD.frame==="europe" && !WORLD.trip) wFit([[36,-10],[60,30]]); else wFit(pts); }
 }
 async function mountWorld(){
   const el = document.getElementById("world"); if (!el || el.dataset.ready) return; el.dataset.ready = "1";
   try {
     if (!window.L){ const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css); await loadScript("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"); }
     await loadWorld();
-  } catch(e){ el.innerHTML = `<div class="empty">The map couldn't load<br>Check your connection and try again</div>`; return; }
+  } catch(e){
+    // no map without a connection: the card and the route list stay, with a note
+    const sc = document.getElementById("wscreen"), chip = document.getElementById("wchip"); if (sc) sc.classList.add("nomap"); if (chip) chip.hidden = false;
+    WORLD.open = true; wCardSync(); return; }
   if (!document.body.contains(el)) return;
   const view = WORLD.map ? {c:WORLD.map.getCenter(), z:WORLD.map.getZoom()} : null; if (WORLD.map) WORLD.map.remove();
-  WORLD.map = window.L.map(el, {zoomControl:true, attributionControl:true, worldCopyJump:true, minZoom:1, maxZoom:8});
-  WORLD.map.attributionControl.setPrefix(false).addAttribution("Natural Earth");
+  WORLD.map = window.L.map(el, {zoomControl:false, attributionControl:false, worldCopyJump:true, minZoom:1, maxZoom:8});
   if (view){ WORLD.map.setView(view.c, view.z); WORLD.fitted = true; } else WORLD.fitted = false;
   WORLD.layer = window.L.layerGroup().addTo(WORLD.map);
   WORLD.map.on("zoomend", ()=>{ if (mapRoute().some(p=>modeOf(p.transport)==="ferry")) drawWorld(); });
@@ -2552,29 +2591,34 @@ async function mountWorld(){
   // look up city coordinates we don't have yet (OpenStreetMap, cached on the phone)
   allStops().concat(routeStops()).forEach(s=>{ const q = stopQuery(s); if (q && GEO[q]===undefined && !MAP.queue.includes(q)) MAP.queue.push(q); }); geoNext();
 }
-function viewWorld(){
-  const t = today();
-  const rt = routeStops(), usedM = MODES.concat([["other","Stop or note"]]).filter(([k])=>rt.some((p,i)=>i && !p.brk && modeOf(p.transport)===k));
-  const legend = usedM.length ? `<div class="mode-legend" role="group" aria-label="Lines on the map">${usedM.map(([k,l])=>`<button type="button" data-act="wMode" data-k="${esc(k)}" aria-pressed="${esc(!WORLD.off[k])}">${modeSwatch(k)}<span>${esc(l)}</span></button>`).join("")}</div>` : "";
-  const chips = `<button class="chip" data-act="wPlanned" aria-pressed="${esc(WORLD.planned)}">Planned</button>`;
-  const trips = S.trips.filter(tr=>tr.start).sort((a,b)=>a.start.localeCompare(b.start));
-  const tripSel = trips.length ? `<label class="sr" for="w_trip">Show trip</label><select id="w_trip" class="w-trip"><option value="">All trips</option>${trips.map(tr=>`<option value="${esc(tr.id)}"${WORLD.trip===tr.id?" selected":""}>${esc(tr.name)}</option>`).join("")}</select>` : "";
-  const r = routeStops().filter(x=>x.src==="stop").reverse();
-  const undated = allStops().filter(x=>!x.date);
-  const row = x=>{ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
-    const act = x.src==="stop" ? `data-act="edit" data-sec="stops" data-id="${esc(x.id)}"` : `data-act="trip" data-id="${esc(x.tripId)}"`;
-    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([x.date?fmtD(x.date,{day:"numeric",month:"short",year:"numeric"}):"", x.transport?tName(x.transport):"", tr?tr.name:""].filter(Boolean).join(", "))}</div></div><span class="tag${x.status==="visited"?" good":" stamp"}">${x.status==="visited"?"Been":"Planned"}</span></button>`; };
-  return `<div id="wstats" class="stack">${worldStatsHtml()}</div>
-    <div class="seg" role="group" aria-label="Map framing">${[["europe","Europe"],["world","World"]].map(([k,l])=>`<button data-act="wFrame" data-k="${k}" aria-pressed="${esc(WORLD.frame===k)}">${l}</button>`).join("")}</div>
-    <div id="world" class="mapbox world"></div>
-    <div class="row between map-foot"><span class="small muted" id="mapMsg"></span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="row" id="shareOpts" hidden style="gap:6px;flex-wrap:nowrap"><button class="btn sm" data-act="poster" data-k="post">Post 4:5</button><button class="btn sm" data-act="poster" data-k="story">Story 9:16</button></span><button class="btn sm" data-act="posterMenu" aria-expanded="false" aria-controls="shareOpts">${svg("share","sm")}Share map</button></span></div>
-    ${legend}<div class="chips w-chips">${chips}</div>${tripSel}
-     <div class="row" style="gap:8px"><button class="btn primary" data-act="add" data-sec="stops" style="flex:1">Add a place</button><button class="btn" data-act="add" data-sec="trips" style="flex:1">Plan a trip</button></div>
-     ${r.length?`<section class="stack"><h2>Your route</h2><div class="list">${r.map(row).join("")}</div></section>`:""}
-     ${undated.length?`<section class="stack"><h2>Been before</h2><div class="list">${undated.map(row).join("")}</div></section>`:""}`;
+function viewWorld(segH){
+  const o = WORLD.open;
+  return `<div class="wscreen${o?" open":""}" id="wscreen">
+    <div id="world" class="wmap" role="region" aria-label="Map of your trips"></div>
+    <div class="wtop">${segH}
+      <div class="wcard" id="wcard"><div id="wcHead">${worldHead()}</div>
+        <div class="wroute" id="wroute"${o?"":" hidden"}>${worldRouteHtml()}</div>
+        <button class="wc-handle" data-act="wCard" aria-expanded="${o}" aria-label="${o?"Hide your route":"Show your route"}"><span>${svg(o?"chevup":"chevdown")}</span></button></div>
+      <span class="wchip" id="wchip" hidden>Map needs a connection</span></div>
+    <div class="wtools"><button class="wtool" data-act="wFilter" aria-label="Filter the map">${svg("layers")}</button><button class="wtool wlocate" data-act="wLocate" aria-label="Centre the map on where you are">${svg("locate")}</button></div></div>`;
 }
-
+function renderMapFilter(root){
+  const rt = routeStops(), usedM = MODES.concat([["other","Stop or note"]]).filter(([k])=>rt.some((p,i)=>i && !p.brk && modeOf(p.transport)===k));
+  const legend = usedM.length ? `<div class="stack"><h3>Lines on the map</h3><div class="mode-legend" role="group" aria-label="Lines on the map">${usedM.map(([k,l])=>`<button type="button" data-act="wMode" data-k="${esc(k)}" aria-pressed="${esc(!WORLD.off[k])}">${modeSwatch(k)}<span>${esc(l)}</span></button>`).join("")}</div></div>` : "";
+  const trips = S.trips.filter(tr=>tr.start).sort((a,b)=>a.start.localeCompare(b.start));
+  const tripSel = trips.length ? `<div class="stack"><label for="w_trip"><h3>Trip</h3></label><select id="w_trip" class="w-trip"><option value="">All trips</option>${trips.map(tr=>`<option value="${esc(tr.id)}"${WORLD.trip===tr.id?" selected":""}>${esc(tr.name)}</option>`).join("")}</select></div>` : "";
+  root.innerHTML = sheetShell("Filter the map", `<div class="stack wf">
+    <div class="seg" role="group" aria-label="Map framing">${[["europe","Europe"],["world","World"]].map(([k,l])=>`<button data-act="wFrame" data-k="${k}" aria-pressed="${esc(WORLD.frame===k)}">${l}</button>`).join("")}</div>
+    <div class="row between"><span>Planned trips</span><button class="chip" data-act="wPlanned" aria-pressed="${esc(WORLD.planned)}">${WORLD.planned?svg("check","sm"):""}${WORLD.planned?"Shown":"Hidden"}</button></div>
+    ${tripSel}${legend}</div>`);
+}
+function renderMapShare(root){
+  const can = typeof navigator.share==="function";
+  root.innerHTML = sheetShell("Share map", `<div class="stack wf"><div class="seg" role="group" aria-label="Format">${[["story","Story 9:16"],["post","Post 4:5"]].map(([k,l])=>`<button data-act="wFmt" data-k="${k}" aria-pressed="${esc(WORLD.fmt===k)}">${l}</button>`).join("")}</div>
+    <button class="btn primary" data-act="poster">${svg("share","sm")}${can?"Share":"Save image"}</button></div>`);
+}
 document.addEventListener("change", e=>{ if (e.target.id!=="w_trip") return; WORLD.trip = e.target.value; WORLD.fitted = false; drawWorld(); });
+
 
 /* ---------- map poster ----------
    Drawn on a canvas, so it needs no map tiles and looks the same on every phone. Europe framing
@@ -3753,6 +3797,7 @@ function render(){
   if (was && was!==key) SCROLL.mem[was] = app.scrollTop;
   // a redraw from new data keeps the box you're typing in, and where the cursor is
   const fo = document.activeElement, foId = fo && fo.id && app.contains(fo) && /^(INPUT|TEXTAREA)$/.test(fo.tagName) ? fo.id : null, sel = foId ? [fo.selectionStart, fo.selectionEnd] : null;
+  app.classList.toggle("mapmode", ui.tab==="travel" && ui.travelSeg==="world");
   app.innerHTML = v();
   if (foId && was===key){ const n = document.getElementById(foId); if (n){ n.focus({preventScroll:true}); try { n.setSelectionRange(sel[0], sel[1]); } catch(e){} } }
   // Each screen keeps where it was scrolled to. New data on the same screen never moves it.
@@ -3900,10 +3945,14 @@ function act(a, ds, el, ev){
     case "fxManual": { const inp = document.getElementById("fx_manual"), v = Number(String(inp && inp.value || "").replace(",",".")); if (!(v>0)){ toast("Type how many SGD one "+ds.c+" is"); break; } S.settings.rates[ds.c] = v; S.settings.manualRates = Object.assign({}, S.settings.manualRates, {[ds.c]:true}); save("settings"); toast("Rate saved"); break; }
     case "autoRates": S.settings.autoRates = el.checked; save("settings"); if (el.checked) refreshRates(true); break;
     case "wMode": WORLD.off[ds.k] = !WORLD.off[ds.k]; el.setAttribute("aria-pressed", String(!WORLD.off[ds.k])); drawWorld(); break;
-    case "wPlanned": WORLD.planned = !WORLD.planned; el.setAttribute("aria-pressed", String(WORLD.planned)); drawWorld(); break;
+    case "wPlanned": WORLD.planned = !WORLD.planned; drawWorld(); if (sheet && sheet.sec==="mapFilter") renderSheet(); break;
     case "wFrame": WORLD.frame = ds.k; document.querySelectorAll('[data-act="wFrame"]').forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.k===ds.k))); WORLD.fitted = false; drawWorld(); break;
-    case "posterMenu": { const o = document.getElementById("shareOpts"); if (o){ o.hidden = !o.hidden; el.setAttribute("aria-expanded", String(!o.hidden)); } break; }
-    case "poster": { const o = document.getElementById("shareOpts"), m = document.querySelector('[data-act="posterMenu"]'); if (o) o.hidden = true; if (m) m.setAttribute("aria-expanded","false"); savePoster(ds.k); break; }
+    case "posterMenu": openSheet("mapShare", null, null, el); break;
+    case "wFmt": WORLD.fmt = ds.k; document.querySelectorAll('[data-act="wFmt"]').forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.k===ds.k))); break;
+    case "wCard": wCardToggle(); break;
+    case "wFilter": openSheet("mapFilter", null, null, el); break;
+    case "wLocate": wLocate(); break;
+    case "poster": closeSheet(); savePoster(WORLD.fmt); break;
     case "refreshApp": refreshApp(); break;
     case "paste": openSheet("pasteBooking"); break;
     case "tripAdd": openSheet("tripAdd", null, ds.shared ? {shared:ds.shared} : {tripId:ds.trip}, el); break;
