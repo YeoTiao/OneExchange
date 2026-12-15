@@ -5,6 +5,7 @@
    Lucide (ISC licence), one set at one stroke. svg(name) gives an inline icon that takes the text colour. */
 const ICON_PATHS = {"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","file":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","idcard":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","grip":"<path d=\"M4 7h16\"/><path d=\"M4 12h16\"/><path d=\"M4 17h16\"/>","share":"<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>","back":"<path d=\"m15 18-6-6 6-6\"/>","next":"<path d=\"m9 18 6-6-6-6\"/>","home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","money":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","travel":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","school":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","more":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","wallet":"<path d=\"M16 10h2\"/><path d=\"M16 14h2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>","pack":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\"/><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\"/><path d=\"M10 20h4\"/><circle cx=\"16\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>","sos":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","book":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","gear":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","bed":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","train":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/>","ferry":"<path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76\"/><path d=\"M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6\"/><path d=\"M12 10v4\"/><path d=\"M12 2v3\"/>","bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","taxi":"<path d=\"M10 2h4\"/><path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/><path d=\"M7 14h.01\"/><path d=\"M17 14h.01\"/><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>","motorbike":"<circle cx=\"5\" cy=\"17\" r=\"3\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><path d=\"M5 17h5l3-5h4l2 5\"/><path d=\"M14 7h3l2 5\"/><path d=\"M8 12h4\"/>","hike":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","walk":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","sight":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/><line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/><line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/><line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/><line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/><polygon points=\"12 2 20 7 4 7\"/>","food":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","cafe":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","night":"<path d=\"M8 22h8\"/><path d=\"M7 10h10\"/><path d=\"M12 15v7\"/><path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z\"/>","shop":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","nature":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/><path d=\"M7 16v6\"/><path d=\"M13 19v3\"/><path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","museum":"<line x1=\"22\" x2=\"2\" y1=\"6\" y2=\"6\"/><line x1=\"22\" x2=\"2\" y1=\"18\" y2=\"18\"/><line x1=\"6\" x2=\"6\" y1=\"2\" y2=\"22\"/><line x1=\"18\" x2=\"18\" y1=\"2\" y2=\"22\"/>","study":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","campus":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","phone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>"};
 Object.assign(ICON_PATHS, {layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>', locate:'<line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>', chevdown:'<path d="m6 9 6 6 6-6"/>', chevup:'<path d="m18 15-6-6-6 6"/>'});
+Object.assign(ICON_PATHS, {copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', call:'<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>'});
 const svg = (name, cls) => `<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
 const I = new Proxy({}, {get:(_, k)=>svg(k)});
 // An icon tile says what kind of thing a row is; the kind is its accessible name. Colours: blue, teal, sand, rose.
@@ -19,13 +20,20 @@ function fabFor(){
     if (!ui.openTrip) return fab("add", "Plan a trip", {sec:"trips"});
     return S.trips.some(x=>x.id===ui.openTrip) ? fab("tripAdd", "Add to this trip", {trip:ui.openTrip}) : "";
   }
+  if (ui.tab==="school") return fab("schoolAdd", "Add to School");
+  if (ui.tab==="more" && ui.more){
+    const f = {wallet:["Add a document"], addresses:["Add an address"], contacts:["Add a contact"], journal:["Write an entry"]}[ui.more];
+    if (f) return fab("add", f[0], {sec:ui.more});
+    if (ui.more==="packing" && !ui.packList) return fab("add", "Create a packing list", {sec:"packlists"});
+    return "";
+  }
   if (ui.tab==="travel" && ui.travelSeg==="world") return fab("posterMenu", "Share map", null, "share");
   if (ui.tab==="travel" && ui.travelSeg==="friends" && SH.open && shTrip(SH.open)) return fab("tripAdd", "Add to this trip", {shared:SH.open});
   return "";
 }
 
 /* ---------- constants ---------- */
-const BUILD = 54;   // bump with CACHE in sw.js
+const BUILD = 55;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -472,6 +480,7 @@ function drawSheet(){
   if (sheet.sec === "pasteBooking") return renderPasteBooking(root);
   if (sheet.sec === "tripAdd") return renderTripAdd(root);
   if (sheet.sec === "tripMenu") return renderTripMenu(root);
+  if (sheet.sec === "schoolAdd") return renderSchoolAdd(root);
   if (sheet.sec === "outline") return renderOutlineSheet(root);
   if (sheet.sec === "icsImport") return renderIcsSheet(root);
   if (sheet.sec === "packPaste") return renderPackPaste(root);
@@ -1555,6 +1564,10 @@ function tripList(){
     <section class="stack"><h2>Upcoming</h2>${up.length?`<div class="stack up-list">${up.map(row).join("")}</div>`:`<div class="empty">No trips yet, tap + to plan one</div>`}</section>
     ${past.length?`<section class="stack"><h2>Past</h2><div class="stack up-list">${past.map(row).join("")}</div></section>`:""}`;
 }
+// Sub-page header: round back button, title, spacer
+function subTop(title, backAttrs, label){
+  return `<header class="top trip-top${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" ${backAttrs} aria-label="${esc(label)}">${svg("back")}</button><h1>${esc(title)}</h1><span class="rbtn-gap"></span></header>`;
+}
 // Round back button, trip name, round "..." button
 function tripTop(name, back, menu){
   return `<header class="top trip-top${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" data-act="${back}" data-id="" aria-label="Back to trips">${svg("back")}</button><h1>${esc(name)}</h1>${menu?`<button class="rbtn" data-act="tripMenu" aria-label="Trip options">${svg("more")}</button>`:`<span class="rbtn-gap"></span>`}</header>`;
@@ -1672,14 +1685,14 @@ const classesOn = d => (inTerm(d) && !dayOff(d) ? S.classes.filter(c=>!c.date &&
 const sesTitle = s => (s.n ? "Session "+s.n+(s.t?": ":"") : "")+(s.t||"");
 function classRow(c, d){
   const ses = d || c.date ? sessionOn(c, d || c.date) : null, mode = c.mode==="Async" || c.mode==="Online" ? c.mode : "";
-  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div class="code">${esc([c.code, c.kind].filter(Boolean).join(", "))}</div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small ses-line">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
+  return `<button class="class" data-act="module" data-k="${esc(modKey(c))}"><div class="time">${c.date && c.start==="00:00" && /^23:5/.test(c.end) ? "All day" : `${esc(c.start)}<br><span class="muted">${esc(c.end)}</span>`}</div><div><div style="font-weight:500">${esc(c.name)}</div>${ses?`<div class="small ses-line">${esc(sesTitle(ses))}</div>`:""}<div class="small muted">${esc([c.kind,c.room,c.prof,mode].filter(Boolean).join(", "))}</div></div></button>`;
 }
 function deadlineRow(d){
   const isExam = d.kind==="Exam", done = !isExam && !!d.done; const n = daysBetween(today(), d.due); const urgent = !done && n<=3;
-  const check = isExam ? `<span class="check" style="visibility:hidden" aria-hidden="true"></span>` : `<button class="check${done?" on":""}" data-act="toggle" data-sec="deadlines" data-id="${esc(d.id)}" aria-label="Mark ${esc(d.title)} ${done?"not done":"done"}">${done?TICK():""}</button>`;
-  return `<div class="item${done?" done":""}" style="cursor:default">${check}${itile(d.kind)}
+  const check = isExam ? "" : `<button class="check${done?" on":""}" data-act="toggle" data-sec="deadlines" data-id="${esc(d.id)}" aria-label="Mark ${esc(d.title)} ${done?"not done":"done"}">${done?TICK():""}</button>`;
+  return `<div class="item dl${done?" done":""}" style="cursor:default">${check||`<span class="check-gap" aria-hidden="true"></span>`}${itile(d.kind)}
     <button class="main plain" data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"><div class="t">${esc(d.title)}${d.weight?` <span class="muted small">${esc(d.weight)}</span>`:""}</div><div class="s">${esc([d.course, fmtDW(d.due)+(d.time?" "+d.time:""), d.room].filter(Boolean).join(", "))}</div></button>
-    <div class="r small" style="color:${urgent?"var(--bad)":"var(--muted)"};font-weight:${urgent?600:400}">${done?"done":rel(d.due)}</div></div>`;
+    <div class="r small due${urgent?" urgent":""}">${done?"done":rel(d.due)}</div></div>`;
 }
 function deadlineHomeRow(d){
   const n = daysBetween(today(), d.due); const urgent = (d.kind==="Exam" || !d.done) && n<=3;
@@ -1694,12 +1707,26 @@ function examCountdown(){
   const n = daysBetween(t, x[0].due);
   return `<button class="card exam-count" data-act="edit" data-sec="deadlines" data-id="${esc(x[0].id)}"><div class="row between"><div><div class="big num">${n===0?"Today":n===1?"Tomorrow":n+" days"}</div><div class="small">${esc(x[0].title)}${x[0].course?", "+esc(x[0].course):""}</div></div><div class="small muted r">${esc([fmtDW(x[0].due), x[0].time, x[0].room].filter(Boolean).join(", "))}${x.length>1?`<div>${x.length-1} more exam${x.length>2?"s":""} soon</div>`:""}</div></div></button>`;
 }
+// When a class happens, short: "today 10:00", "tomorrow 10:00", "Mon 10:00"
+function whenLbl(d, time){
+  const n = daysBetween(today(), d), day = n===0 ? "today" : n===1 ? "tomorrow" : n>1 && n<7 ? DAYS[dowIdx(d)] : fmtDW(d);
+  return day+(time?" "+time:"");
+}
 function moduleCard(m){
-  const t = today(), dates = classDates(m.k), next = dates.find(x=>x.d>=t), ses = next && sessionOn(next.c, next.d), sesT = ses ? sesTitle(ses) : "";
-  const first = m.dated.length ? [`${dates.length} class${dates.length===1?"":"es"}`, next?"next "+fmtDW(next.d):""] : [m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", "), m.ects?m.ects+" ECTS":""];
-  // dated modules show just the count and next date; the session topic is on the module page
-  const more = m.dated.length ? "" : next ? `Next ${fmtDW(next.d)}${sesT?", "+sesT:""}` : "";
-  return `<button class="item" data-act="module" data-k="${esc(m.k)}"><div class="main"><div class="t">${esc(m.name)}${m.code?` <span class="muted small mono">${esc(m.code)}</span>`:""}</div><div class="s">${esc(first.filter(Boolean).join(", "))}</div>${more?`<div class="s">${esc(more)}</div>`:""}</div></button>`;
+  const t = today(), dates = classDates(m.k), next = dates.find(x=>x.d>=t);
+  const sub = next ? "Next "+whenLbl(next.d, next.c.start==="00:00" ? "" : next.c.start) : dates.length ? "Finished" : m.slots.map(c=>DAYS[Number(c.day)]+" "+c.start).join(", ");
+  return `<button class="item" data-act="module" data-k="${esc(m.k)}"><div class="main"><div class="t">${esc(m.name)}</div><div class="s">${esc(sub)}</div></div></button>`;
+}
+// The next class in the coming week, as a hero card
+function nextClassCard(){
+  const t = today(), now = new Date(), hm = pad(now.getHours())+":"+pad(now.getMinutes());
+  for (let i=0;i<=7;i++){ const d = addDays(t, i);
+    const c = classesOn(d).find(x=>x.start!=="00:00" && (i>0 || String(x.end||x.start) > hm)); if (!c) continue;
+    let when;
+    if (i===0){ if (c.start<=hm) when = "now"; else { const mins = (Number(c.start.slice(0,2))*60+Number(c.start.slice(3,5))) - (now.getHours()*60+now.getMinutes()); when = mins<60 ? `in ${mins} min` : `in ${Math.round(mins/60)} h`; } }
+    else when = whenLbl(d, c.start);
+    return `<button class="card next-class" data-act="module" data-k="${esc(modKey(c))}"><span class="itile big blue" aria-hidden="true">${svg("book")}</span><span class="main"><span class="nc-name">${esc(c.name)}</span><span class="nc-when">${esc(when)}</span><span class="small muted">${esc([c.room,c.prof].filter(Boolean).join(", "))}</span></span></button>`; }
+  return "";
 }
 function moduleView(k){
   const m = modList().find(x=>x.k===k); if (!m){ ui.mod = null; return viewSchool(); }
@@ -1713,34 +1740,40 @@ function moduleView(k){
   const sesH = list.length ? list.map(({x, s1}, i)=>{ const past = x && x.d<t, mode = x && (x.c.mode==="Async" || x.c.mode==="Online") ? x.c.mode : "", title = s1 && (s1.n || s1.t) ? sesTitle(s1) : `Class ${i+1}`;
     return `<div class="item static${past?" done":""}${i===firstUp?" next":""}"><span class="time">${x?esc(fmtD(x.d)):"–"}</span><div class="main"><div class="t">${esc(title)}</div>${s1&&s1.r?`<div class="s">${esc(s1.r)}</div>`:""}${mode?`<div class="s">${esc(mode)}</div>`:""}${!x?`<div class="s">No class date left for this session</div>`:""}</div></div>`; }).join("") : "";
   const nextD = m.dated.find(c=>c.date>=t), datedH = m.dated.length ? `<div class="item static"><div class="main"><div class="t">Dated classes</div><div class="s">${esc(m.dated.length+" class"+(m.dated.length===1?"":"es")+(nextD?", next "+fmtDW(nextD.date):""))}</div></div></div>` : "";
-  return topBar(m.name, `<button class="btn sm back" data-act="module" data-k="">${svg("back","sm")}School</button>`) +
-    `<div class="card stack"><div class="small muted">${esc([m.code, m.ects?m.ects+" ECTS":""].filter(Boolean).join(", "))}</div><div>${esc([m.prof, [m.room, m.building].filter(Boolean).join(", ")].filter(Boolean).join(", "))||'<span class="muted">Add the professor and room</span>'}</div>
-      <div class="row" style="gap:8px"><button class="btn sm" data-act="${rec?"edit":"add"}" data-sec="modules"${rec?` data-id="${esc(rec.id)}"`:` data-code="${esc(m.code)}" data-name="${esc(m.name)}"`}>Edit module</button><button class="btn sm" data-act="outline" data-k="${esc(k)}">${ses.length?"Update course outline":"Add course outline"}</button></div></div>
-    <section class="stack"><div class="sect-head"><h2>Classes</h2><button class="btn ghost sm" data-act="add" data-sec="classes" data-code="${esc(m.code)}" data-name="${esc(m.name)}">Add</button></div>${slotH||datedH?`<div class="list">${slotH}${datedH}</div>`:`<div class="empty">No classes yet</div>`}</section>
-    <section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2><button class="btn ghost sm" data-act="add" data-sec="deadlines" data-kind="Exam" data-code="${esc(m.code)}">Add exam</button></div>${dl.length?`<div class="list">${dl.map(deadlineRow).join("")}</div>`:`<div class="empty">No exams or deadlines for this module</div>`}</section>
+  return subTop(m.name, `data-act="module" data-k=""`, "Back to School") +
+    `<div class="card stack"><div class="row between"><b class="num">${m.ects?esc(m.ects+" ECTS"):""}</b><span class="small muted">${esc(m.code)}</span></div><div>${esc([m.prof, [m.room, m.building].filter(Boolean).join(", ")].filter(Boolean).join(", "))||'<span class="muted">Add the professor and room</span>'}</div>
+      <div class="row" style="gap:8px"><button class="btn sm" data-act="${rec?"edit":"add"}" data-sec="modules"${rec?` data-id="${esc(rec.id)}"`:` data-code="${esc(m.code)}" data-name="${esc(m.name)}"`}>Edit module</button></div></div>
+    <section class="stack"><div class="sect-head"><h2>Classes</h2></div>${slotH||datedH?`<div class="list">${slotH}${datedH}</div>`:`<div class="empty">No classes yet</div>`}</section>
+    <section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2></div>${dl.length?`<div class="list">${dl.map(deadlineRow).join("")}</div>`:`<div class="empty">No exams or deadlines for this module</div>`}</section>
     <section class="stack"><h2>Sessions</h2>${sesH?`<div class="list ses">${sesH}</div>`:`<div class="empty">Add your exchange dates and weekly classes to see every class date</div>`}</section>`;
+}
+function renderSchoolAdd(root){
+  const m = ui.mod && modList().find(x=>x.k===ui.mod), mod = m ? ` data-code="${esc(m.code)}" data-name="${esc(m.name)}"` : "";
+  const picks = [["book","blue","Add class",`data-act="add" data-sec="classes"${mod}`], ["download","teal","Import timetable (.ics)",`data-act="icsImport"`], ["study","rose","Add exam or deadline",`data-act="add" data-sec="deadlines"${m&&m.code?` data-code="${esc(m.code)}"`:""}`]];
+  if (m){ const has = ((modRec(m.k)||{}).sessions||[]).length; picks.push(["file","sand",has?"Update course outline":"Add course outline",`data-act="outline" data-k="${esc(m.k)}"`]); }
+  root.innerHTML = sheetShell("Add to School", `<div class="pick-grid">${picks.map(([ic,c,l,a])=>`<button class="pick" ${a}><span class="itile big ${c}" aria-hidden="true">${svg(ic)}</span><span>${esc(l)}</span></button>`).join("")}</div>`);
 }
 function viewSchool(){
   if (ui.mod) return moduleView(ui.mod);
   const seg = ui.schoolSeg==="calendar" ? "calendar" : "timetable";
   const segH = `<div class="seg" role="group" aria-label="School view">${[["timetable","Timetable"],["calendar","Calendar"]].map(([k,l])=>`<button data-act="sSeg" data-k="${k}" aria-pressed="${esc(seg===k)}">${l}</button>`).join("")}</div>`;
-  if (seg==="calendar") return topBar("School") + examplesBanner() + segH + calendarView();
+  if (seg==="calendar") return topBar("School") + segH + calendarView();
   if (!ui.schoolDate) ui.schoolDate = today();
   const sel = ui.schoolDate, mon = addDays(sel, -dowIdx(sel)), week = Array.from({length:7}, (_,i)=>addDays(mon, i)), t = today();
   const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
   const cls = classesOn(sel), weekLabel = fmtD(mon)+" – "+fmtD(week[6]);
-  const mods = modList(), totalEcts = mods.reduce((a,m)=>a+m.ects,0);
+  const mods = modList();
   const isOpen = d => d.kind==="Exam" ? d.due>=t : !d.done;
   const open = S.deadlines.filter(isOpen).sort((a,b)=>a.due.localeCompare(b.due));
   const done = S.deadlines.filter(d=>!isOpen(d)).sort((a,b)=>b.due.localeCompare(a.due));
-  const spain = ccFromName(S.settings.country)==="ES";
-  return topBar("School") + examplesBanner() + segH + examCountdown() +
-    `<div class="row between wk-nav"><button class="btn ghost sm" data-act="schoolWeek" data-d="-7" aria-label="Previous week">${svg("back","sm")}</button><h3>${esc(weekLabel)}</h3><button class="btn ghost sm" data-act="schoolWeek" data-d="7" aria-label="Next week">${svg("next","sm")}</button></div>` +
-    `<div class="chips" role="group" aria-label="Day">${chips}</div>` +
-    `<section class="stack"><h2>${esc(fmtDW(sel))}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c, sel)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section>` +
-    `<section class="stack"><div class="sect-head"><h2>Modules</h2><span class="row" style="gap:8px">${totalEcts?`<span class="small muted num">${totalEcts} ECTS</span>`:""}<button class="btn ghost sm" data-act="icsImport">Import calendar</button><button class="btn ghost sm" data-act="add" data-sec="classes">Add class</button></span></div>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
-    `<section class="stack"><div class="sect-head"><h2>Exams and deadlines</h2><button class="btn ghost sm" data-act="add" data-sec="deadlines">Add</button></div>
-${spain && !S.deadlines.some(x=>x.spain)?`<button class="btn sm" data-act="spainAdmin" style="align-self:flex-start">Add Spain arrival checklist</button>`:""}
+  const spain = ccFromName(S.settings.country)==="ES" && !S.deadlines.some(x=>x.spain || x.kind==="Admin");
+  return topBar("School") + segH + nextClassCard() + examCountdown() +
+    `<div class="stack" id="wkRes" data-swipe="week"><h3 class="wk-label">${esc(weekLabel)}</h3>` +
+    `<div class="chips" role="group" aria-label="Day, swipe for another week">${chips}</div>` +
+    `<section class="stack"><h2>${esc(fmtDW(sel))}</h2>${cls.length?`<div class="list">${cls.map(c=>classRow(c, sel)).join("")}</div>`:`<div class="empty">No classes on this day</div>`}</section></div>` +
+    `<section class="stack"><h2>Modules</h2>${mods.length?`<div class="list">${mods.map(moduleCard).join("")}</div>`:`<div class="empty">Add a class and its module appears here</div>`}</section>` +
+    `<section class="stack"><h2>Exams and deadlines</h2>
+${spain?`<div class="list"><button class="item sm-row" data-act="spainAdmin"><span class="itile teal" aria-hidden="true">${svg("file")}</span><span class="main t">Add Spain arrival checklist</span></button></div>`:""}
       ${open.length?`<div class="list">${open.map(deadlineRow).join("")}</div>`:`<div class="empty">Nothing due</div>`}
       ${done.length?`<details><summary class="small muted" style="cursor:pointer">${done.length} done</summary><div class="list" style="margin-top:8px">${done.map(deadlineRow).join("")}</div></details>`:""}</section>`;
 }
@@ -1890,39 +1923,47 @@ async function onOutlineFile(f){
 }
 
 const MORE = [
-  ["wallet","Document wallet",I.wallet,"Passport, visa, insurance, IDs"],
-  ["addresses","Address book",I.pin,"Your flat, school, friends' places"],
-  ["packing","Packing lists",I.pack,"Departure, weekend trips, going home"],
-  ["contacts","Emergency info",I.sos,"Embassy, insurance, local numbers"],
-  ["journal","Journal",I.book,"Notes on what you got up to"],
-  ["settings","Settings & backup",I.gear,"Dates, currencies, rates, export"]
+  ["contacts","Emergency",I.sos,"rose"],
+  ["wallet","Wallet",I.wallet,"blue"],
+  ["addresses","Addresses",I.pin,"teal"],
+  ["packing","Packing",I.pack,"sand"],
+  ["journal","Journal",I.book,"sand"],
+  ["settings","Settings",I.gear,"grey"]
 ];
+const hasNum = v => /[0-9@]/.test(String(v||""));
+const callHref = v => /@/.test(v) ? "mailto:"+v.trim() : "tel:"+String(v).replace(/[^\d+]/g,"");
 function viewMore(){
-  if (!ui.more) return topBar("More") + examplesBanner() + `<div class="list more-list">${MORE.map(([k,l,ic])=>`<button class="item" data-act="more" data-k="${esc(k)}"><span class="kind-ic">${ic}</span><span class="main t">${l}</span>${svg("next","sm chev")}</button>`).join("")}</div><div class="row between small muted app-ver"><span>Version ${BUILD}</span><button class="btn ghost sm" data-act="refreshApp">Refresh app</button></div>`;
-  const back = `<button class="btn sm back" data-act="more" data-k="">${svg("back","sm")}More</button>`;
+  if (!ui.more) return topBar("More") + examplesBanner() + `<div class="more-grid">${MORE.map(([k,l,ic,c])=>`<button class="mtile" data-act="more" data-k="${esc(k)}"><span class="itile big ${c}" aria-hidden="true">${ic}</span><span class="mt-n">${l}</span></button>`).join("")}</div>`;
+  const back = `data-act="more" data-k=""`;
   const k = ui.more, meta = MORE.find(x=>x[0]===k);
   if (!meta){ ui.more = null; return viewMore(); }
-  if (k==="settings") return topBar("Settings", back) + settingsView();
+  if (k==="settings") return subTop("Settings", back, "Back to More") + settingsView();
   let body = "";
   if (k==="wallet"){
     const t = today();
-    body = (S.wallet.length?`<div class="list">${S.wallet.slice().sort((a,b)=>(a.expiry||"9").localeCompare(b.expiry||"9")).map(w=>{ const n = w.expiry?daysBetween(t,w.expiry):null;
-      const tag = n==null?"":n<0?'<span class="tag bad">Expired</span>':n<=60?`<span class="tag stamp">Expires ${rel(w.expiry)}</span>`:`<span class="tag">Valid to ${fmtD(w.expiry,{month:"short",year:"numeric"})}</span>`;
-      return `<button class="item" data-act="edit" data-sec="wallet" data-id="${esc(w.id)}"><div class="main"><div class="t">${esc(w.name)}</div><div class="s mono">${esc(w.number||"")}</div>${w.note?`<div class="s">${esc(w.note)}</div>`:""}</div><div class="r">${tag}</div></button>`; }).join("")}</div>`:`<div class="empty">Add your passport, visa, travel insurance and student ID so the numbers and expiry dates are in one place</div>`);
+    body = S.wallet.length ? `<div class="list">${S.wallet.slice().sort((a,b)=>(a.expiry||"9").localeCompare(b.expiry||"9")).map(w=>{ const n = w.expiry?daysBetween(t,w.expiry):null;
+      const tag = n==null?"":n<0?'<span class="small due urgent">Expired</span>':n<=60?`<span class="small due urgent">Expires ${rel(w.expiry)}</span>`:`<span class="small muted">Valid to ${fmtD(w.expiry,{month:"short",year:"numeric"})}</span>`;
+      return `<button class="item" data-act="edit" data-sec="wallet" data-id="${esc(w.id)}"><span class="itile blue" aria-hidden="true">${svg("idcard")}</span><div class="main"><div class="t">${esc(w.name)}</div>${w.number?`<div class="s num">${esc(w.number)}</div>`:""}${w.note?`<div class="s">${esc(w.note)}</div>`:""}</div><div class="r">${tag}</div></button>`; }).join("")}</div>` : `<div class="empty">No documents yet</div>`;
   }
   if (k==="packing"){
     ensurePackLists();
     const l = ui.packList && S.packlists.find(x=>x.id===ui.packList);
-    if (l) return topBar(l.name, `<button class="btn sm back" data-act="packBack">${svg("back","sm")}Packing lists</button>`) + packListSection(l, {page:true});
-    return topBar("Packing lists", back) + packIndex();
+    if (l) return subTop(l.name, `data-act="packBack"`, "Back to Packing") + packListSection(l, {page:true});
+    return subTop("Packing", back, "Back to More") + packIndex();
   }
   if (k==="addresses"){
     const order = a => ADDR_KINDS.indexOf(a.kind), list = S.addresses.slice().sort((a,b)=>order(a)-order(b) || String(a.name).localeCompare(b.name));
-    body = list.length ? `<div class="list">${list.map(a=>`<div class="item static addr"><button class="main plain" data-act="edit" data-sec="addresses" data-id="${esc(a.id)}"><div class="t">${esc(a.name)} <span class="tag">${esc(a.kind||"Other")}</span></div><div class="s">${esc(a.address)}</div>${a.note?`<div class="s">${esc(a.note)}</div>`:""}</button><div class="row" style="gap:8px"><button class="btn sm" data-act="copy" data-v="${esc(a.address)}">Copy address</button><a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a.address)}" target="_blank" rel="noopener">Directions</a></div></div>`).join("")}</div>`
-      : `<div class="empty">Save your flat, your school and your friends' places, then copy an address or open it in Maps in one tap</div><div class="row"><button class="btn" data-act="add" data-sec="addresses" data-kind="Residence">Add my residence</button><button class="btn" data-act="add" data-sec="addresses" data-kind="University">Add my school</button></div>`;
+    const ic = a => ({Residence:["house","sand"], University:["campus","blue"], Friend:["pin","teal"], Work:["shop","blue"], Health:["sos","rose"]})[a.kind] || ["pin","sand"];
+    body = list.length ? `<div class="list">${list.map(a=>{ const [i,c] = ic(a);
+      return `<div class="item static addr"><span class="itile ${c}" role="img" aria-label="${esc(a.kind||"Other")}">${svg(i)}</span><button class="main plain" data-act="edit" data-sec="addresses" data-id="${esc(a.id)}"><div class="t">${esc(a.name)}</div><div class="s">${esc(a.address)}</div>${a.note?`<div class="s">${esc(a.note)}</div>`:""}</button><button class="rbtn sand" data-act="copy" data-v="${esc(a.address)}" aria-label="Copy address of ${esc(a.name)}">${svg("copy")}</button><a class="rbtn sand" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a.address)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(a.name)}">${svg("map")}</a></div>`; }).join("")}</div>`
+      : `<div class="list"><button class="item" data-act="add" data-sec="addresses" data-kind="Residence"><span class="itile sand" aria-hidden="true">${svg("house")}</span><span class="main t">Add my residence</span></button><button class="item" data-act="add" data-sec="addresses" data-kind="University"><span class="itile blue" aria-hidden="true">${svg("campus")}</span><span class="main t">Add my school</span></button></div>`;
   }
   if (k==="contacts"){
-    body = sosCards() + `<h3>Your contacts</h3>` + (S.contacts.length?`<div class="list">${S.contacts.map(c=>`<div class="item static"><button class="main plain" data-act="edit" data-sec="contacts" data-id="${esc(c.id)}"><div class="t">${esc(c.label)}</div><div class="s mono">${esc(c.value)}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:""}</button><button class="btn sm" data-act="copy" data-v="${esc(c.value)}">Copy</button></div>`).join("")}</div>`:`<div class="empty">Add your embassy, insurance hotline, school's international office and someone at home</div><button class="btn" data-act="sosStarter">Add Spain emergency numbers</button>`);
+    const have = S.contacts.filter(c=>hasNum(c.value)), none = S.contacts.filter(c=>!hasNum(c.value));
+    const rows = have.map(c=>`<div class="item static"><span class="itile rose" aria-hidden="true">${svg(/@/.test(c.value)?"file":"call")}</span><button class="main plain" data-act="edit" data-sec="contacts" data-id="${esc(c.id)}"><div class="t">${esc(c.label)}</div><div class="s num">${esc(c.value)}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:""}</button><button class="rbtn sand" data-act="copy" data-v="${esc(c.value)}" aria-label="Copy ${esc(c.label)}">${svg("copy")}</button><a class="rbtn sand" href="${esc(callHref(c.value))}" aria-label="${/@/.test(c.value)?"Email":"Call"} ${esc(c.label)}">${svg(/@/.test(c.value)?"file":"call")}</a></div>`).join("");
+    const addRow = none.length ? `<button class="item" data-act="edit" data-sec="contacts" data-id="${esc(none[0].id)}"><span class="itile sand" aria-hidden="true">${svg("plus")}</span><div class="main"><div class="t">Add numbers</div><div class="s">${esc(none.map(c=>c.label).join(", "))}</div></div></button>` : "";
+    const starter = !S.contacts.length && ccFromName(S.settings.country)==="ES" ? `<div class="list"><button class="item" data-act="sosStarter"><span class="itile rose" aria-hidden="true">${svg("sos")}</span><span class="main t">Add Spain emergency numbers</span></button></div>` : "";
+    body = sosCards() + (rows||addRow ? `<div class="list">${rows}${addRow}</div>` : starter);
   }
   if (k==="places"){
     body = S.places.length?`<div class="list">${S.places.map(p=>`<div class="item static"><button class="main plain" data-act="edit" data-sec="places" data-id="${esc(p.id)}"><div class="t">${esc(p.name)} ${p.visited?'<span class="tag good">Been</span>':""}</div><div class="s">${esc([p.kind,p.city,p.note].filter(Boolean).join(", "))}</div></button><a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.name,p.city].filter(Boolean).join(" "))}" target="_blank" rel="noopener">Map</a></div>`).join("")}</div>`:`<div class="empty">Save places people recommend so you don't lose them in a group chat</div>`;
@@ -1935,25 +1976,25 @@ function viewMore(){
     body = gsHint() + (rows.length?`<div class="list">${rows.map(b=>`<div class="item static"><button class="main plain" data-act="edit" data-sec="bucket" data-id="${esc(b.id)}"><div class="t">${esc([b.city,b.country].filter(Boolean).join(", "))}</div><div class="s">${esc([b.start&&b.end?fmtD(b.start)+" – "+fmtD(b.end):b.start?fmtD(b.start):"",b.todo].filter(Boolean).join(", "))}</div>${who(b)?`<div class="row" style="gap:4px;margin-top:4px">${who(b)}</div>`:""}</button><a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([b.city,b.country].filter(Boolean).join(" "))}" target="_blank" rel="noopener">Map</a></div>`).join("")}</div>`:`<div class="empty">Countries and cities you want to see<br>Link your Places to Visit sheet in Settings to pull them in</div>`);
   }
   if (k==="journal"){
-    body = S.journal.length?`<div class="stack">${S.journal.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(j=>`<button class="card" data-act="edit" data-sec="journal" data-id="${esc(j.id)}" style="text-align:left;cursor:pointer"><h3>${esc(j.title)}</h3><div class="label">${fmtDW(j.date)}${(()=>{ const tr = j.tripId ? S.trips.find(t=>t.id===j.tripId) : S.trips.find(t=>t.start<=j.date && j.date<=t.end); return tr ? ", "+esc(tr.name) : ""; })()}</div><div class="small" style="white-space:pre-wrap;margin-top:8px">${esc(j.text||"")}</div></button>`).join("")}</div>`:`<div class="empty">A few lines a week is enough<br>You'll be glad you did</div>`;
+    body = S.journal.length?`<div class="stack">${S.journal.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(j=>{ const tr = j.tripId ? S.trips.find(t=>t.id===j.tripId) : S.trips.find(t=>t.start<=j.date && j.date<=t.end);
+      return `<button class="card jcard" data-act="edit" data-sec="journal" data-id="${esc(j.id)}"><span class="itile rose" aria-hidden="true">${svg("book")}</span><span class="main"><span class="t">${esc(j.title)}</span><span class="s small muted">${esc(fmtDW(j.date)+(tr?", "+tr.name:""))}</span>${j.text?`<span class="jtext small">${esc(j.text)}</span>`:""}</span></button>`; }).join("")}</div>`:`<div class="empty">No entries yet</div>`;
   }
-  const addL = {wallet:"Add a document", contacts:"Add a contact", journal:"Write an entry", addresses:"Add an address"}[k] || "Add";
-  return topBar(meta[1], back) + `<button class="btn primary" data-act="add" data-sec="${esc(k)}">${addL}</button>` + body;
+  return subTop(meta[1], back, "Back to More") + body;
 }
+const setRow = (act, label, val, o) => `<button class="item srow${o&&o.danger?" danger":""}${o&&o.noChev?" noarrow":""}" data-act="${act}"${o&&o.extra||""}><span class="main t">${label}</span>${val?`<span class="r small muted">${val}</span>`:""}</button>`;
+const setSwitch = (act, label, on) => `<label class="item srow"><span class="main t">${label}</span><input type="checkbox" class="sw" role="switch" data-act="${act}"${on?" checked":""}></label>`;
 function settingsView(){
-  const st = S.settings;
-  return `<div class="card stack"><div class="row between"><div><div style="font-weight:500">${esc([st.school,st.city,st.country].filter(Boolean).join(", ")||"Not set")}</div><div class="small muted">${st.start?fmtD(st.start,{day:"numeric",month:"short",year:"numeric"})+" – "+fmtD(st.end,{day:"numeric",month:"short",year:"numeric"}):"No dates yet"}</div></div><button class="btn sm" data-act="settings">Edit</button></div>
-    <div class="small muted num">Home ${esc(st.home)}, Local ${esc(st.local)}, Budget ${money(st.budget,null,0)} a month</div></div>
-    ${AUTH.state==="in"?`<div class="card stack"><div class="row between"><div><div style="font-weight:500">${esc(AUTH.user.displayName||"")}${AUTH.username?` <span class="muted mono" style="font-weight:500">@${esc(AUTH.username)}</span>`:""}</div><div class="small muted">${esc(AUTH.user.email||"")}</div></div><button class="btn sm" data-act="signOut">${ui.signOutArm?"Tap again to sign out":"Sign out"}</button></div>
-    ${UNAME.editing?nameForm(false):`<div><button class="btn sm ghost" data-act="unameEdit">Change username</button></div>`}</div>`:""}
-    <div class="card stack"><h3>Backups</h3><div class="small muted">Importing adds what's missing and never deletes anything</div>
-    <div class="row"><button class="btn sm" data-act="export">Export backup</button><button class="btn sm" data-act="import">Import backup</button></div><div class="hint" id="ioMsg"></div></div>
-    <div class="card stack"><div class="row between"><h3>Notifications</h3>${S.settings.notify&&notifyOn()?`<button class="btn sm ghost" data-act="notifyOff">Turn off</button>`:`<button class="btn sm primary" data-act="notifyOn">Turn on</button>`}</div></div>
-    <div class="card stack"><div class="row between"><h3>Exchange rates</h3><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="autoRates"${S.settings.autoRates===false?"":" checked"}> Update daily</label></div>
-      <div class="small muted">${S.settings.autoRates===false?"Set by hand in Exchange details":S.settings.ratesDate?`European Central Bank, ${esc(S.settings.ratesDate)}, 1 EUR = ${esc(String(S.settings.rates.EUR))} SGD`:"From the European Central Bank"}</div>
-      ${S.settings.autoRates===false?"":`<div><button class="btn sm" data-act="ratesNow">Update now</button></div>`}</div>
-    ${gsCard()}
-    <div class="card stack"><h3>Start over</h3><div class="small muted">Removes every expense, trip, class and note, here and in your account</div><div><button class="btn sm danger" data-act="wipe">${ui.wipeArm?"Tap again to erase everything":"Erase all data"}</button></div></div>`;
+  const st = S.settings, dfmt = x => fmtD(x,{day:"numeric",month:"short"});
+  const stale = st.autoRates!==false && (!st.ratesAt || Date.now()-new Date(st.ratesAt).getTime() > 2*864e5);
+  const exch = `<button class="item srow" data-act="settings"><span class="main"><span class="t">Your exchange</span><span class="s">${esc([st.city, st.school].filter(Boolean).join(", ")||"Not set")}</span><span class="s">${esc([st.start&&st.end?dfmt(st.start)+" – "+dfmt(st.end):"", st.home&&st.local?st.home+" to "+st.local:""].filter(Boolean).join(", "))}</span></span></button>`;
+  const acct = AUTH.state==="in" ? `<button class="item srow" data-act="signOut"><span class="main"><span class="t">${esc(AUTH.user.displayName||"Account")}${AUTH.username?` @${esc(AUTH.username)}`:""}</span><span class="s">${esc(AUTH.user.email||"")}</span></span><span class="r small muted">${ui.signOutArm?"Tap again to sign out":"Sign out"}</span></button>
+    ${UNAME.editing?`<div class="item static">${nameForm(false)}</div>`:setRow("unameEdit","Change username")}` : "";
+  return `<div class="sgroup list">${exch}${setRow("settings","Your name",esc(st.myName||"Not set"))}${acct}</div>
+    <div class="sgroup list">${setSwitch(S.settings.notify&&notifyOn()?"notifyOff":"notifyOn","Notifications",S.settings.notify&&notifyOn())}${setSwitch("autoRates","Exchange rates update daily",st.autoRates!==false)}${stale?setRow("ratesNow","Rates are out of date","Update now",{noChev:true}):""}</div>
+    <div class="sgroup list">${setRow("export","Export backup")}${setRow("import","Import backup")}<div class="hint" id="ioMsg"></div></div>
+    <div class="sgroup list"><button class="item srow noarrow" data-act="setAdv" aria-expanded="${esc(!!ui.advOpen)}"><span class="main t">Advanced</span>${svg(ui.advOpen?"chevup":"chevdown","sm chev")}</button>${ui.advOpen?`<div class="adv">${gsCard()}</div>`:""}</div>
+    <div class="sgroup list">${setRow("wipe", ui.wipeArm?"Tap again to erase everything":"Erase all data", "", {danger:true, noChev:true})}</div>
+    <div class="set-foot small muted"><span>Version ${BUILD}</span><button class="btn ghost sm" data-act="refreshApp">Refresh app</button></div>`;
 }
 
 /* ---------- Google Sheets two-way sync ----------
@@ -2851,9 +2892,9 @@ function packIndex(){
   ensurePackLists();
   const when = l => { const t = S.trips.find(x=>x.id===l.tripId); return t ? t.start : "9999"; };
   const lists = S.packlists.slice().sort((a,b)=>when(a).localeCompare(when(b)) || String(a.name).localeCompare(b.name));
-  return `<button class="btn primary" data-act="add" data-sec="packlists">Create a list</button>` + (lists.length ? `<div class="list">${lists.map(l=>{ const {n,d} = packCount(l.id), t = S.trips.find(x=>x.id===l.tripId);
-    return `<button class="item" data-act="packOpen" data-id="${esc(l.id)}"><div class="main"><div class="t">${esc(l.name)}</div><div class="s">${esc([n ? `${d}/${n} packed` : "Empty", t ? t.name+", "+fmtD(t.start) : ""].filter(Boolean).join(", "))}</div></div>${n && d===n?`<span class="tag good">Packed</span>`:""}</button>`; }).join("")}</div>`
-    : `<div class="empty">Make a list for each trip, so you know what to bring. Start from a template, or copy a list from a past trip</div>`);
+  return lists.length ? `<div class="list">${lists.map(l=>{ const {n,d} = packCount(l.id), t = S.trips.find(x=>x.id===l.tripId);
+    return `<button class="item" data-act="packOpen" data-id="${esc(l.id)}"><span class="itile sand" aria-hidden="true">${svg("pack")}</span><div class="main"><div class="t">${esc(l.name)}</div><div class="s">${esc([n ? `${d}/${n} packed` : "Empty", t ? t.name+", "+fmtD(t.start) : ""].filter(Boolean).join(", "))}</div></div>${n && d===n?`<span class="itile good" role="img" aria-label="All packed">${svg("check")}</span>`:""}</button>`; }).join("")}</div>`
+    : `<div class="empty">No lists yet</div>`;
 }
 // A trip's Pack tab: the lists for this trip
 function tripPack(tr){
@@ -2905,7 +2946,7 @@ function sosCards(){
   const t = today(), list = [], seen = new Set();
   [[whereOn(t),"You're here"],[basePlace(),"Exchange"],[homePlace(),"Home"]].forEach(([p,l])=>{ if (!p || !p.cc || seen.has(p.cc)) return; seen.add(p.cc); list.push([p,l]); });
   return list.map(([p,l])=>{ const nums = sosFor(p.cc);
-    return `<div class="card stack sos"><div class="row between"><h3>${flag(p.cc)} ${esc(ccName(p.cc))}</h3><span class="tag">${esc(l)}</span></div>${nums ? `<div class="sos-grid">${nums.map(([w,n])=>`<a class="sos-n" href="tel:${esc(n)}"><b class="num">${esc(n)}</b><span>${esc(w)}</span></a>`).join("")}</div>` : `<div class="small muted">No numbers saved for ${esc(ccName(p.cc))} yet<br>Add the local ones below</div>`}</div>`; }).join("");
+    return `<div class="card stack sos"><div class="row between"><h3>${flag(p.cc)} ${esc(ccName(p.cc))}</h3>${list.length>1?`<span class="small muted">${esc(l)}</span>`:""}</div>${nums ? `<div class="sos-grid">${nums.map(([w,n])=>`<div class="sos-btn"><a class="sos-call" href="tel:${esc(n)}" aria-label="Call ${esc(n)}, ${esc(w)}"><span class="itile rose" aria-hidden="true">${svg("call")}</span><span class="main"><b class="num">Call ${esc(n)}</b><span class="small muted">${esc(w)}</span></span></a><button class="sos-copy" data-act="copy" data-v="${esc(n)}" aria-label="Copy ${esc(n)}">${svg("copy")}</button></div>`).join("")}</div>` : `<div class="small muted">No numbers saved for ${esc(ccName(p.cc))}</div>`}</div>`; }).join("");
 }
 
 /* ---------- examples ---------- */
@@ -3720,12 +3761,12 @@ document.addEventListener("contextmenu", e=>{ if (e.target.closest && e.target.c
 
 // Swipe left or right on the expenses list to go to the next or previous day, week or month
 const PS = {on:false, x0:0, y0:0};
-document.addEventListener("touchstart", e=>{ PS.on = false; const t = e.touches[0]; if (e.touches.length!==1 || sheet || !e.target.closest('[data-swipe="period"]') || t.clientX < 30) return; Object.assign(PS, {on:true, x0:t.clientX, y0:t.clientY}); }, {passive:true});
+document.addEventListener("touchstart", e=>{ PS.on = false; const t = e.touches[0]; if (e.touches.length!==1 || sheet || !e.target.closest('[data-swipe]') || t.clientX < 30) return; Object.assign(PS, {on:true, x0:t.clientX, y0:t.clientY, k:e.target.closest('[data-swipe]').dataset.swipe}); }, {passive:true});
 document.addEventListener("touchend", e=>{
   if (!PS.on) return; PS.on = false; const t = e.changedTouches[0], dx = t.clientX - PS.x0, dy = t.clientY - PS.y0;
   if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)*0.6) return;
-  act("mStep", {d: dx < 0 ? "1" : "-1"});
-  const r = document.getElementById("mRes"); if (r && MOTION()) r.animate([{transform:`translateX(${dx<0?24:-24}px)`, opacity:.3}, {transform:"none", opacity:1}], {duration:260, easing:EASE});
+  if (PS.k==="week") act("schoolWeek", {d: dx < 0 ? "7" : "-7"}); else act("mStep", {d: dx < 0 ? "1" : "-1"});
+  const r = document.getElementById(PS.k==="week" ? "wkRes" : "mRes"); if (r && MOTION()) r.animate([{transform:`translateX(${dx<0?24:-24}px)`, opacity:.3}, {transform:"none", opacity:1}], {duration:260, easing:EASE});
 });
 
 // Swipe back: on a Money sub-screen, drag from the left edge to go back, like iOS
@@ -3975,7 +4016,8 @@ function act(a, ds, el, ev){
     case "gsNow": gsSync(true); break;
     case "signIn": signIn(); break;
     case "scan": OCR.trip = ds.trip||""; scanReceipt(); break;
-    case "notifyOn": enableNotify(); break;
+    case "notifyOn": enableNotify().finally(render); break;
+    case "setAdv": ui.advOpen = !ui.advOpen; render(); break;
     case "notifyOff": S.settings.notify = false; save("settings"); toast("Notifications off"); break;
     case "ratesNow": refreshRates(true); break;
     case "fxOpen": ui.fxOpen = !ui.fxOpen; render(); if (ui.fxOpen){ const el = document.getElementById("fx_amt")||document.getElementById("fx_manual"); if (el) el.focus(); } break;
@@ -3992,6 +4034,7 @@ function act(a, ds, el, ev){
     case "poster": closeSheet(); savePoster(WORLD.fmt); break;
     case "refreshApp": refreshApp(); break;
     case "paste": openSheet("pasteBooking"); break;
+    case "schoolAdd": openSheet("schoolAdd", null, null, el); break;
     case "tripAdd": openSheet("tripAdd", null, ds.shared ? {shared:ds.shared} : {tripId:ds.trip}, el); break;
     case "tripMenu": openSheet("tripMenu", null, ui.travelSeg==="friends" ? {shared:SH.open} : {tripId:ui.openTrip}, el); break;
     case "tripInvite": closeSheet(); act("invite", ds, el); break;
