@@ -632,6 +632,33 @@ button.item:active,.plain-card:active,.tile:active,.where-row:active{background:
 .hint,.small,.label{color:var(--muted)}
 .card,.tile,.plain-card,.pass,.list,.wstat,.banner,.sos-n,.exam-count,.now-card{border:0}
 .plain-card:hover,.tile:hover{border:0}
+.today{display:flex;flex-direction:column;gap:22px;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.today-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding-block:6px 4px}
+.hero-day{font-size:1.0625rem;color:var(--muted);margin-bottom:-4px}
+.hero-sub{font-size:1.375rem;font-weight:400;color:var(--fg2);margin-top:6px}
+.hero-line{font-size:.8125rem;color:var(--muted);margin-top:6px}
+.expill{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--sand-bg);border-radius:22px;padding:4px 6px 4px 16px;min-height:44px;font-size:.875rem;color:var(--fg2)}
+.expill .btn{min-height:44px}
+.wk-left{font-weight:600;color:var(--accent);font-size:.9375rem}
+.wk-left.over{color:var(--bad)}
+.card.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:14px 10px 12px}
+.wk-d{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:inherit;min-height:44px;border-radius:12px}
+.wk-l{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.wk-d.now .wk-l{color:var(--fg);font-weight:700}
+.wk-ic{height:20px;display:grid;place-items:center;color:var(--sand)}
+.wk-ic svg{width:18px;height:18px}
+.wk-ic.blue{color:var(--blue)}.wk-ic.teal{color:var(--teal)}.wk-ic.sand{color:var(--sand)}.wk-ic.rose{color:var(--rose)}
+.wk-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100px;width:100%}
+.wk-bar b{font-size:.75rem;font-weight:600;color:var(--fg);line-height:1;white-space:nowrap}
+.wk-bar i{display:block;width:22px;border-radius:11px;background:#E6C89F}
+.wk-d.now .wk-bar i{background:#9A5A1C}
+.wk-d.fut .wk-bar i{opacity:.35}
+.up-list{gap:8px}
+.up-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px 10px 12px;background:var(--surface);border:0;border-radius:20px;box-shadow:var(--cast);text-align:left;cursor:pointer}
+.up-row.static{cursor:default}
+button.up-row:active{background:var(--surface2);transform:scale(.99)}
+.up-t{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.up-r{flex:none;font-size:.875rem;color:var(--muted);white-space:nowrap}
 </style>
 
 </head>
