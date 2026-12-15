@@ -13,13 +13,13 @@ const itile = (kind, label) => { const [ic, c] = ITILE[kind] || ["pin","sand"]; 
 // The + button for the current tab; null where it has no job
 const fab = (act, label, data, icon) => `<button class="fab" data-act="${esc(act)}"${Object.entries(data||{}).map(([k,v])=>` data-${k}="${esc(v)}"`).join("")} aria-label="${esc(label)}">${svg(icon||"plus")}</button>`;
 function fabFor(){
-  if (ui.tab==="money") return fab("qlog", "Log an expense");
+  if (ui.tab==="money" || ui.tab==="home") return fab("qlog", "Log an expense");
   if (ui.tab==="travel" && ui.travelSeg==="trips" && !ui.openTrip && !ui.openStay) return fab("add", "Plan a trip", {sec:"trips"});
   return "";
 }
 
 /* ---------- constants ---------- */
-const BUILD = 52;   // bump with CACHE in sw.js
+const BUILD = 53;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -628,46 +628,76 @@ document.addEventListener("scroll", e=>{ if (e.target.id!=="app") return; const 
 function examplesBanner(){
   if (ui.tab!=="home") return "";
   const nothing = SECTIONS.slice(1).every(k=>!S[k].length);
-  if (S.settings.hasExamples) return `<div class="banner"><span>You're looking at <b>example data</b><br>Clear it when you're ready to add your own</span><button class="btn sm" data-act="clearEx">Clear examples</button></div>`;
-  if (nothing) return `<div class="banner"><span>Nothing here yet<br>Set your exchange details, or load example data to see how everything works</span><span class="row"><button class="btn sm" data-act="settings">Set details</button><button class="btn sm primary" data-act="loadEx">Load examples</button></span></div>`;
+  if (S.settings.hasExamples) return `<div class="expill"><span>Example data</span><button class="btn sm" data-act="clearEx">Clear</button></div>`;
+  if (nothing) return `<div class="expill"><span>Nothing here yet</span><span class="row"><button class="btn sm" data-act="settings">Set details</button><button class="btn sm primary" data-act="loadEx">Load examples</button></span></div>`;
   return "";
 }
 
-function viewHome(){
+// One muted line: the time where you are and at home, and today's rate
+function clockLine(){
+  const cl = clockList(), parts = [];
+  if (cl.length > 1) [cl[0], cl[cl.length-1]].forEach(k=>parts.push(`<span class="num" data-tz="${esc(k.tz)}">${clockTime(k.tz)}</span> ${esc(placeName(k.p))}`));
+  const c = fxCur(), st = S.settings, h = H(), r = st.rates||{};
+  if (c && r[c]!=null && r[h]!=null){ const one = rate(c); parts.push(`<span class="num">${cash(1, c, 0)} ${cash(one, h, one<0.1?4:2)}</span>`); }
+  return parts.length ? `<div class="hero-line">${parts.join(" · ")}</div>` : "";
+}
+function todayHero(){
   const st = S.settings, t = today();
-  let hero;
-  if (st.start && st.end){
-    const total = Math.max(1,daysBetween(st.start,st.end)), into = daysBetween(st.start,t);
-    let head, sub, pct;
-    if (into < 0){ head = `${-into} day${into===-1?"":"s"} to go`; sub = `You arrive ${fmtDW(st.start)}`; pct = 0; }
-    else if (into > total){ head = "Exchange complete"; sub = `${fmtD(st.start)} to ${fmtD(st.end)}`; pct = 100; }
-    else { head = `Day ${into+1} of ${total+1}`; sub = `${daysBetween(t,st.end)} days left, ends ${fmtDW(st.end)}`; pct = Math.round(into/total*100); }
-    hero = `<section class="hero dusk"><h1>${head}</h1><div>${esc(sub)}</div>
-      <div class="bar" role="img" aria-label="${pct}% of the exchange done"><i style="width:${pct}%"></i></div></section>`;
-  } else {
-    hero = `<section class="hero dusk"><h1>Where are you headed?</h1><div>Add your city, school and dates to start the countdown</div><div><button class="btn" data-act="settings">Set exchange details</button></div></section>`;
-  }
-  // today's classes
-  const todays = classesOn(t);
-  const classesH = todays.length ? `<div class="list">${todays.map(c=>classRow(c, t)).join("")}</div>` : `<div class="empty">No classes today</div>`;
-  // up next
-  const nowStr = t+"T"+pad(new Date().getHours())+":"+pad(new Date().getMinutes());
-  let next = [];
-  S.flights.filter(f=>f.dep>=nowStr).sort((a,b)=>a.dep.localeCompare(b.dep)).slice(0,1).forEach(f=>next.push({d:f.dep.slice(0,10),h:`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}">${itile("Flight")}<div class="main"><div class="t mono">${esc(f.from)} → ${esc(f.to)}</div><div class="s">${fmtDW(f.dep)}, ${fmtTime(f.dep)} ${esc(f.num||"")}</div></div><div class="r small muted">${rel(f.dep)}</div></button>`}));
-  S.stays.filter(s=>s.checkin>=t).sort((a,b)=>a.checkin.localeCompare(b.checkin)).slice(0,1).forEach(s=>next.push({d:s.checkin,h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}">${itile("Stay")}<div class="main"><div class="t">${esc(s.name)}</div><div class="s">Check in ${fmtDW(s.checkin)}</div></div><div class="r small muted">${rel(s.checkin)}</div></button>`}));
-  S.deadlines.filter(d=>(d.kind==="Exam"||!d.done) && d.due>=t && d.due<=addDays(t,30)).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).forEach(d=>next.push({d:d.due,h:deadlineHomeRow(d)}));
-  S.trips.filter(tr=>tr.start>=t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1).forEach(tr=>next.push({d:tr.start,h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${fmtD(tr.start)} – ${fmtD(tr.end)}</div></div><div class="r small muted">${rel(tr.start)}</div></button>`}));
-  // holidays where you'll be that day, and school breaks during your exchange
-  holidaysAhead(60).slice(0,2).forEach(c=>next.push({d:c.d,h:`<div class="item static">${itile(c.brk?"Break":"Holiday")}<div class="main"><div class="t">${esc(c.t)}</div><div class="s">${fmtDW(c.d)}${c.e?" – "+fmtDW(c.e):""}${c.where && c.where.kind==="trip" ? ", "+esc(placeName(c.where)) : ""}</div></div><div class="r small muted">${rel(c.d)}</div></div>`}));
-  next = next.filter(n=>n.d<=addDays(t,30)).sort((a,b)=>a.d.localeCompare(b.d));
-  const nextH = next.length ? `<div class="list up">${next.map(n=>n.h).join("")}</div>` : `<div class="empty">Nothing in the next 30 days<br>Add a flight, trip or deadline and it shows here</div>`;
+  if (!st.start || !st.end) return `<section class="today-hero"><button class="btn primary" data-act="settings">Set your dates</button></section>`;
+  const total = Math.max(1, daysBetween(st.start, st.end)), into = daysBetween(st.start, t), city = st.city || "your exchange";
+  let top = "", num, sub;
+  if (into < 0){ num = -into; sub = `${num===1?"day":"days"} until ${esc(city)}`; }
+  else if (into > total){ num = total + 1; sub = "days abroad"; }
+  else { top = `<div class="hero-day">Day</div>`; num = into + 1; const left = daysBetween(t, st.end); sub = `${left} day${left===1?"":"s"} to go`; }
+  return `<section class="today-hero">${top}<div class="hero-num">${num}</div><div class="hero-sub">${sub}</div>${clockLine()}</section>`;
+}
+// The one thing that matters most on a day: trip or flight, then exam or deadline, then class
+function dayMark(d){
+  if (S.flights.some(f=>(f.dep||"").slice(0,10)===d)) return ["flight", "plane", "blue"];
+  if (S.trips.some(tr=>tr.start<=d && d<=tr.end)) return ["trip", "map", "teal"];
+  const dl = S.deadlines.filter(x=>x.due===d && (x.kind==="Exam" || !x.done)).sort((a,b)=>(b.kind==="Exam")-(a.kind==="Exam"))[0];
+  if (dl){ const [ic, c] = ITILE[dl.kind] || ["file","rose"]; return [dl.kind==="Exam" ? "exam" : "deadline", ic, c]; }
+  if (classesOn(d).length) return ["class", "book", "blue"];
+  return null;
+}
+function weekCard(){
+  const cur = L(), t = today(), ws = weekStart(t), days = [...Array(7)].map((_,i)=>addDays(ws,i));
+  const per = days.map(x=>S.expenses.filter(e=>e.date===x).reduce((s,e)=>s+myShareIn(e,cur),0));
+  const B = monthBudget(cur), left = B ? days.reduce((s,x)=>s+B/dim(x.slice(0,7)),0) - per.reduce((a,b)=>a+b,0) : null;
+  const max = Math.max(...per, 1), BH = 76;
+  const cols = days.map((x,i)=>{
+    const isT = x===t, fut = x>t, mk = dayMark(x), v = per[i], label = isT ? "Today" : DAYS[i];
+    const h = fut ? 8 : v>0 ? Math.max(8, Math.round(v/max*BH)) : 6;
+    return `<button class="wk-d${isT?" now":""}${fut?" fut":""}" data-act="mScreen" data-k="expenses" data-view="day" data-date="${x}" aria-label="${esc(fmtDW(x))}, ${fut?"nothing spent yet":cash(v,cur,0)+" spent"}${mk?", "+mk[0]:""}">
+      <span class="wk-l">${label}</span><span class="wk-ic${mk?" "+mk[2]:""}">${mk?svg(mk[1]):""}</span>
+      <span class="wk-bar"><b class="num">${!fut && v>0 ? cash(v,cur,0) : ""}</b><i style="height:${h}px"></i></span></button>`; }).join("");
+  const total = per.reduce((a,b)=>a+b,0);
+  const aria = `Spending this week, ${cash(total,cur,0)} so far: ` + days.map((x,i)=>`${DAYS[i]} ${x>t?"none yet":cash(per[i],cur,0)}`).join(", ");
+  const leftH = left==null ? "" : left >= 0 ? `<span class="wk-left num">${cash(left,cur,0)} left</span>` : `<span class="wk-left over num">${cash(-left,cur,0)} over</span>`;
+  return `<section class="stack"><div class="sect-head"><h2>This week</h2>${leftH}</div><div class="card wk" role="group" aria-label="${esc(aria)}">${cols}</div></section>`;
+}
+function upRow(kind, title, right, act, label){
+  const inner = `${itile(kind, label)}<span class="up-t">${esc(title)}</span><span class="up-r num">${esc(right)}</span>`;
+  return act ? `<button class="up-row" ${act}>${inner}</button>` : `<div class="up-row static">${inner}</div>`;
+}
+function viewHome(){
+  const t = today(), now = pad(new Date().getHours())+":"+pad(new Date().getMinutes()), nowStr = t+"T"+now;
+  const horizon = addDays(t, 30), next = [];
+  const add = (d, tm, h) => next.push({d, tm: tm||"99:99", h});
+  // today's remaining classes
+  classesOn(t).filter(c=>!c.end || c.end>=now).forEach(c=>add(t, c.start, upRow("Classes", c.name, c.start, `data-act="module" data-k="${esc(modKey(c))}"`)));
   // documents expiring
-  const soon = S.wallet.filter(w=>w.expiry && daysBetween(t,w.expiry) <= 60);
-  const warnH = soon.length ? `<div class="banner"><span>${soon.map(w=>`<b>${esc(w.name)}</b> ${daysBetween(t,w.expiry)<0?"expired":"expires "+rel(w.expiry)}`).join(", ")}</span><button class="btn sm" data-act="more" data-k="wallet">Open wallet</button></div>` : "";
-  return topBar("OneExchange") + examplesBanner() + hero + travelDayCard() + recapCard() + examCountdown() + warnH + glanceCard() +
-    `<section class="stack"><div class="sect-head"><h2>Today, ${fmtDW(t)}</h2><button class="btn ghost sm" data-act="tab" data-k="school">Timetable</button></div>${classesH}</section>` +
-    `<section class="stack"><div class="sect-head"><h2>Coming up</h2></div>${nextH}</section>` +
-    `<section class="stack"><div class="sect-head"><h2>This month</h2><button class="btn ghost sm" data-act="tab" data-k="money">Money</button></div>${moneyMini()}</section>`;
+  S.wallet.filter(w=>w.expiry && daysBetween(t,w.expiry)<=60).forEach(w=>{ const gone = daysBetween(t,w.expiry)<0; add(gone?t:w.expiry, "", upRow("Visa / permit", w.name, gone?"expired":rel(w.expiry), `data-act="more" data-k="wallet"`)); });
+  S.flights.filter(f=>f.dep>=nowStr).sort((a,b)=>a.dep.localeCompare(b.dep)).slice(0,2).forEach(f=>add(f.dep.slice(0,10), fmtTime(f.dep), upRow("Flight", `${f.from} to ${f.to}`, f.dep.slice(0,10)===t ? fmtTime(f.dep) : rel(f.dep), `data-act="edit" data-sec="flights" data-id="${esc(f.id)}"`)));
+  S.stays.filter(s=>s.checkin>=t).sort((a,b)=>a.checkin.localeCompare(b.checkin)).slice(0,1).forEach(s=>add(s.checkin, "", upRow("Stay", s.name, rel(s.checkin), `data-act="edit" data-sec="stays" data-id="${esc(s.id)}"`)));
+  S.deadlines.filter(d=>(d.kind==="Exam"||!d.done) && d.due>=t && d.due<=horizon).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3).forEach(d=>add(d.due, d.time, upRow(d.kind, d.title, d.due===t && d.time ? d.time : rel(d.due), `data-act="edit" data-sec="deadlines" data-id="${esc(d.id)}"`)));
+  S.trips.filter(tr=>tr.start>=t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1).forEach(tr=>add(tr.start, "", upRow("Trip", tr.name, rel(tr.start), `data-act="trip" data-id="${esc(tr.id)}"`)));
+  // holidays where you'll be that day, and school breaks during your exchange
+  holidaysAhead(60).slice(0,2).forEach(c=>add(c.d, "", upRow(c.brk?"Break":"Holiday", c.t, rel(c.d))));
+  const rows = next.filter(n=>n.d<=horizon).sort((a,b)=>a.d.localeCompare(b.d) || a.tm.localeCompare(b.tm)).slice(0,5);
+  const nextH = rows.length ? `<div class="stack up-list">${rows.map(n=>n.h).join("")}</div>` : `<div class="empty">Nothing in the next 30 days</div>`;
+  return `<div class="today">` + todayHero() + examplesBanner() + travelDayCard() + recapCard() + weekCard() +
+    `<section class="stack"><div class="sect-head"><h2>Coming up</h2></div>${nextH}</section></div>`;
 }
 // The part of a stay's price that falls inside a trip. Your student flat isn't a trip cost.
 function stayCost(x, tr){
@@ -3406,7 +3436,7 @@ function travelDayCard(){
   if (!fl.length && !legs.length) return "";
   const night = S.stays.find(s=>s.checkin<=t && s.checkout>t);
   const go = f => { const ms = new Date(f.dep).getTime() - 3*3600e3; return ms > Date.now() ? "Leave for the airport by "+new Date(ms).toTimeString().slice(0,5) : ""; };
-  return `<div class="card stack"><div class="row between"><h3>Travel day</h3><span class="tag accent">Today</span></div>
+  return `<div class="card stack"><h3>Travel day</h3>
     ${fl.map(f=>`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}"><span class="time">${fmtTime(f.dep)}</span><div class="main"><div class="t mono">${flightLine(f)}</div><div class="s">${esc([[f.airline,f.num].filter(Boolean).join(" "), f.ref&&"Ref "+f.ref, go(f), f.note].filter(Boolean).join(", "))}</div></div></button>`).join("")}
     ${legs.filter(l=>l.p.transport!=="flight").map(l=>`<div class="item static small">${tIcon(l.p.transport)||svg("next","sm")}<span>To ${esc(placeName(l.p))}${l.p.transport?" by "+esc(tName(l.p.transport).toLowerCase()):""}</span></div>`).join("")}
     ${night?`<div class="stack" style="gap:4px"><div class="small muted">Tonight</div><div class="big">${esc(night.name)}</div>${night.address?`<div>${esc(night.address)}</div><a class="btn sm" href="${esc(mapsQ(night))}" target="_blank" rel="noopener" style="align-self:flex-start">Directions</a>`:""}</div>`:`<div class="small muted">Nowhere booked for tonight</div>`}</div>`;
