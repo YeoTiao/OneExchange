@@ -943,8 +943,10 @@ function spendCard(){
   const label = p==="month" ? mname : "Exchange";
   const top = rows.slice(0,3), rest = rows.slice(3).reduce((s,[,v])=>s+v,0);
   const wr = (c, v, ic) => `<div class="where-row">${ic}<span class="n">${esc(c)}</span><span class="num">${cash(v, cur, 0)}</span></div>`;
-  const list = top.map(([c,v])=>wr(c, v, catIc(c))).join("") + (rest>0.005 ? wr("Other", rest, catIc("Other")) : "");
-  const body = rows.length ? `<div class="where-body">${donut(rows, cur, label)}<div class="stack where-list">${list}</div></div>${gauge}` : `<div class="small muted">Nothing logged ${p==="month"?"this month":"yet"}</div>${gauge}`;
+  const otherIc = `<span class="cat-ic" style="--c:${esc(catColor("Other"))}" aria-hidden="true">${svg("more")}</span>`;
+  const list = top.map(([c,v])=>wr(c, v, catIc(c))).join("") + (rest>0.005 ? wr("Other", rest, otherIc) : "");
+  const groups = rest>0.005 ? top.concat([["Other", rest]]) : top;
+  const body = rows.length ? `<div class="where-body">${donut(groups, cur, label)}<div class="stack where-list">${list}</div></div>${gauge}` : `<div class="small muted">Nothing logged ${p==="month"?"this month":"yet"}</div>${gauge}`;
   return `<div class="card stack where-card"><div class="row between"><h3>Spending</h3>${seg}</div>
     <button class="where-btn stack" data-act="mScreen" data-k="expenses" data-view="${p==="month"?"month":"overall"}" aria-label="Spending in ${esc(label)}, open expenses">${body}</button>${extra}</div>`;
 }
