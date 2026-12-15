@@ -1426,7 +1426,7 @@ function renderQuickLog(root){
       <span class="row q-head-r">${rec ? "" : `<button type="button" class="btn ghost sq" data-act="scan" aria-label="Scan receipt">${I.camera}</button>`}<label class="sr" for="q_cur">Currency</label><select id="q_cur" class="pill">${CURRENCIES.map(c=>`<option${c===cur?" selected":""}>${c}</option>`).join("")}</select></span></div>
     <div class="q-amt">${amtShow}<output id="q_show" class="num">${esc(SYM[cur]||cur+" ")}${esc(amtShow ? String(tot) : (Q.amt || (tot ? String(tot) : "0")))}</output><span id="q_home" class="muted small num">${cur!==H() && tot ? "≈ "+cash(conv(tot, cur, H()), H()) : ""}</span></div>
     <div class="keypad">${["1","2","3","del","4","5","6","+","7","8","9","C","0",".","="].map(k=>`<button type="button" data-act="qk" data-k="${k}"${k==="del"?' aria-label="Delete"':k==="C"?' aria-label="Clear"':k==="+"?' aria-label="Add another amount"':""}${k==="0"?' class="wide"':""}>${k==="del"?svg("back"):k}</button>`).join("")}</div>
-    <div class="q-sec"><div class="chips q-cats" role="group" aria-label="Category">${catOrder().map(c=>chip("qcat", c, `<span class="dot" style="background:${esc(catColor(c))}"></span>${esc(c)}`, Q.cat===c)).join("")}</div></div>
+    <div class="q-sec"><div class="chips q-cats" role="group" aria-label="Category">${catOrder().map(c=>chip("qcat", c, `${svg(CAT_ICON[c]||"wallet")}<span class="qc-l">${esc(c)}</span>`, Q.cat===c, ` aria-label="${esc(c)}" title="${esc(c)}"`)).join("")}</div></div>
     <div class="q-sec"><div class="chips q-dates" role="group" aria-label="Date">${chip("qdate", t, "Today", Q.date===t)}${chip("qdate", y, "Yesterday", Q.date===y)}
       <label class="chip q-pick" aria-pressed="${dateOther}">${dateOther ? esc(fmtDW(Q.date)) : "Pick a date"}<input id="q_date" type="date" value="${esc(Q.date)}" max="${addDays(t, 366)}"></label></div></div>
     <div class="field full"><label for="q_note">What was it?</label><input id="q_note" value="${esc(Q.note)}" autocomplete="off" maxlength="120" placeholder="Optional"></div>
@@ -1435,7 +1435,7 @@ function renderQuickLog(root){
       ${groups.length ? `<div class="chips" role="group" aria-label="Group">${chip("qgroup", "", "No group", !Q.group)}${groups.map(g=>chip("qgroup", g.id, esc(g.name), Q.group===g.id)).join("")}</div>` : ""}
       <div class="chips q-people" role="group" aria-label="People">${people.map(n=>chip("qperson", n, esc(n), Q.people.includes(n))).join("")}${grp ? "" : Q.adding
         ? `<span class="q-add"><label class="sr" for="q_newp">Name</label><input id="q_newp" placeholder="Name" autocomplete="off" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-act="qaddp">Add</button></span>`
-        : chip("qadding", "", "Add person", false)}</div>
+        : chip("qadding", "", svg("plus"), false, ` aria-label="Add person" title="Add person"`)}</div>
       ${grp ? `<div class="hint">Goes into ${esc(grp.name)}, so everyone in it sees the bill</div>` : ""}</div>
     ${split}
     ${S.trips.length && !grp ? `<div class="field full"><label for="q_trip">Trip</label><select id="q_trip"><option value="auto"${Q.trip==="auto"?" selected":""}>Pick from the date</option><option value=""${Q.trip===""?" selected":""}>None</option>${S.trips.map(x=>`<option value="${esc(x.id)}"${Q.trip===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select></div>` : ""}
@@ -2678,10 +2678,13 @@ function worldStats(){
   const visited = new Set(), planned = new Set(), cities = new Set();
   stops.forEach(s=>{ if (!s.cc) return; if (WORLD.trip && s.home) return; if (s.status==="visited"){ visited.add(s.cc); if (s.city) cities.add(s.city.toLowerCase()+"|"+s.cc); } else if (!s.home) planned.add(s.cc); });
   visited.forEach(c=>planned.delete(c));
-  let km = 0; const byT = {};
-  for (let i=1;i<r.length;i++){ if (!legOn(r[i]) || r[i].status!=="visited") continue; const d = legKm(r[i-1], r[i]); km += d; const k = modeOf(r[i].transport); byT[k] = (byT[k]||0)+d; }
-  const cn = Object.values(cityNights()), nights = cn.reduce((a,c)=>a+c.n,0), top = cn.filter(c=>c.n>0).sort((a,b)=>b.n-a.n)[0];
-  return {visited, planned, cities, km, byT, nights, top};
+  const plannedCities = new Set();
+  stops.forEach(s=>{ if (!s.cc || !s.city || s.home || s.status==="visited") return; const k = s.city.toLowerCase()+"|"+s.cc; if (!cities.has(k)) plannedCities.add(k); });
+  let km = 0, plannedKm = 0; const byT = {};
+  for (let i=1;i<r.length;i++){ if (!legOn(r[i])) continue; const d = legKm(r[i-1], r[i]);
+    if (r[i].status==="visited"){ km += d; const k = modeOf(r[i].transport); byT[k] = (byT[k]||0)+d; } else plannedKm += d; }
+  const cn = Object.values(cityNights()), nights = cn.reduce((a,c)=>a+c.n,0), plannedNights = cn.reduce((a,c)=>a+c.planned,0), top = cn.filter(c=>c.n>0).sort((a,b)=>b.n-a.n)[0];
+  return {visited, planned, cities, km, byT, nights, top, plannedCities, plannedKm, plannedNights};
 }
 const kmText = km => km>=10000 ? Math.round(km/1000)+"k" : km>=1000 ? (km/1000).toFixed(1)+"k" : String(Math.round(km));
 function worldStatsHtml(){
@@ -2744,17 +2747,33 @@ function worldHead(){
   const trips = S.trips.filter(x=>x.start).sort((a,b)=>a.start.localeCompare(b.start)), next = trips.find(x=>x.start>=t);
   const sub = tr ? rangeText(tr.start, tr.end, true) : !trips.length ? "No trips yet" : `${trips.length} trip${trips.length===1?"":"s"}${next ? ", "+next.name+" next" : ""}`;
   const tile = (c, l, n) => `<div class="wtile ${c}"><span>${l}</span><b>${n}</b></div>`;
-  return `<div class="wc-head"><div class="wc-t"><h2>${esc(tr ? tr.name : "Your year so far")}<span class="wspin" id="mapSpin" role="status" aria-label="Finding places on the map" hidden></span></h2><span class="small muted">${esc(sub)}</span></div>
-    <div class="wc-km"><b>${kmText(s.km)}</b><span>km</span></div></div>
-    <div class="wtiles">${tile("blue","Countries",s.visited.size)}${tile("teal","Cities",s.cities.size)}${tile("sand","Nights away",s.nights)}</div>`;
+  const ahead = !s.visited.size && s.km<1 && !s.nights && (s.planned.size || s.plannedCities.size || s.plannedKm>=1 || s.plannedNights);
+  const [nC, nT, nKm, nN] = ahead ? [s.planned.size, s.plannedCities.size, s.plannedKm, s.plannedNights] : [s.visited.size, s.cities.size, s.km, s.nights];
+  return `<div class="wc-head"><div class="wc-t"><h2>${esc(tr ? tr.name : ahead ? "Your year ahead" : "Your year so far")}<span class="wspin" id="mapSpin" role="status" aria-label="Finding places on the map" hidden></span></h2><span class="small muted">${esc(sub)}</span></div>
+    <div class="wc-km"><b>${kmText(nKm)}</b><span>km</span></div></div>
+    <div class="wtiles">${tile("blue","Countries",nC)}${tile("teal","Cities",nT)}${tile("sand","Nights away",nN)}</div>`;
 }
 function worldRouteHtml(){
-  const r = routeStops().filter(x=>x.src==="stop").reverse(), undated = allStops().filter(x=>!x.date);
-  const row = x=>{ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
+  const cy = today().slice(0,4);
+  // drop a stop whose place and date are already listed, keeping the one that belongs to a trip
+  const all = routeStops().filter(x=>x.src==="stop");
+  const list = [];
+  all.forEach(x=>{ const k = list.findIndex(y=>samePlace(x,y) && x.date===y.date);
+    if (k<0) list.push(x); else if (!list[k].tripId && x.tripId) list[k] = x; });
+  const undated = allStops().filter(x=>!x.date);
+  const row = x=>{
     const act = x.src==="stop" ? `data-act="edit" data-sec="stops" data-id="${esc(x.id)}"` : `data-act="trip" data-id="${esc(x.tripId)}"`;
-    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([x.date?fmtD(x.date,{day:"numeric",month:"short",year:"numeric"}):"", x.transport?tName(x.transport):"", tr?tr.name:""].filter(Boolean).join(", "))}</div></div><span class="tag${x.status==="visited"?" good":" stamp"}">${x.status==="visited"?"Been":"Planned"}</span></button>`; };
+    const d = x.date ? fmtD(x.date, x.date.slice(0,4)===cy ? {day:"numeric",month:"short"} : {day:"numeric",month:"short",year:"numeric"}) : "";
+    return `<button class="item" ${act}><span class="flag">${flag(x.cc)||svg("globe")}</span><div class="main"><div class="t">${esc(x.city||ccName(x.cc)||"Somewhere")}${x.city&&x.cc?` <span class="muted small">${esc(ccName(x.cc))}</span>`:""}</div><div class="s">${esc([d, x.transport?tName(x.transport):""].filter(Boolean).join(", "))}</div></div>${x.status==="visited"?`<span class="tag good">Been</span>`:""}</button>`; };
+  let body = "", last = null;
+  list.forEach(x=>{
+    if (x.tripId !== last){ const tr = x.tripId && S.trips.find(t=>t.id===x.tripId);
+      if (tr) body += `</div><button class="wr-trip" data-act="trip" data-id="${esc(tr.id)}"><span>${esc(tr.name)}</span><span class="muted small">${esc(rangeText(tr.start, tr.end, true))}</span></button><div class="list">`;
+      else if (last) body += `</div><div class="list">`;
+      last = x.tripId || null; }
+    body += row(x); });
   return `<div class="row between wr-head"><h3>Your route</h3><button class="rbtn sand" data-act="add" data-sec="stops" aria-label="Add a place">${svg("plus")}</button></div>
-    ${r.length?`<div class="list">${r.map(row).join("")}</div>`:`<div class="small muted wr-empty">No places yet</div>`}
+    ${list.length?`<div class="list">${body}</div>`.replace('<div class="list"></div>',""):`<div class="small muted wr-empty">No places yet</div>`}
     ${undated.length?`<h3 class="wr-sub">Been before</h3><div class="list">${undated.map(row).join("")}</div>`:""}`;
 }
 // Room the floating card and the tab bar take, so fitting the map keeps places clear of them

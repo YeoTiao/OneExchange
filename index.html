@@ -307,7 +307,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .top-mark{width:24px;height:24px;flex:none}
 /* Nothing moves sideways: forms fit the sheet, and the page and sheets only scroll up and down */
 html,body{overflow-x:clip;max-width:100%}
-.sheet{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.sheet{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .sheet *{max-width:100%}
 .field{min-width:0}
 /* iPhone draws date and time boxes wider than their column unless their own look is turned off */
@@ -620,8 +620,15 @@ button.item:active,.plain-card:active,.tile:active,.where-row:active{background:
 .wc-handle{align-self:center;width:88px;height:44px;margin-top:-4px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .wc-handle span{width:44px;height:24px;border-radius:12px;background:var(--sunk);color:var(--fg2);display:grid;place-items:center}
 .wc-handle svg{width:16px;height:16px}
-.wroute{max-height:min(50dvh, calc(100dvh - 400px));min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 4px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.wroute{max-height:min(40dvh, calc(100dvh - 440px));min-height:120px;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 4px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
 .wroute[hidden]{display:none}
+.wroute>*{flex:none}
+.wroute .item .s,.wroute .item .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-trip{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:10px 0 4px;border:0;background:none;text-align:left;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}
+.wr-trip>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-trip .muted{flex:none;font-weight:400}
+.wscreen.open .wtools{display:none}
+body:has(.wscreen.open) .fab{display:none}
 .wroute .list{box-shadow:none;background:none}
 .wr-head{position:sticky;top:0;z-index:1;background:rgba(252,248,242,.97)}
 .wr-sub{margin-top:6px}
@@ -781,6 +788,14 @@ button.money-hero{cursor:pointer}
 .qlog .q-cats{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:7px 16px;margin-block:-7px;scrollbar-width:none}
 .q-cats::-webkit-scrollbar{display:none}
 .q-cats .chip{flex:none}
+.qlog .q-cats{flex-wrap:wrap;overflow:visible;margin:0;padding:0;gap:8px}
+.qlog .q-cats .chip{flex:none;width:44px;height:44px;padding:0;justify-content:center;border-radius:999px;color:var(--fg2);transition:flex-basis .25s var(--ease),background-color .2s}
+.qlog .q-cats .chip svg{width:20px;height:20px;flex:none}
+.qlog .q-cats .chip .qc-l{display:none}
+.qlog .q-cats .chip[aria-pressed="true"]{flex:0 0 auto;width:auto;padding:0 14px 0 12px;gap:6px;background:var(--accent);color:#fff}
+.qlog .q-cats .chip[aria-pressed="true"] .qc-l{display:inline;white-space:nowrap;font-weight:500}
+.qlog .chip[data-act="qadding"]{width:44px;padding:0;justify-content:center;border-radius:999px;color:var(--accent-hover)}
+.qlog .chip[data-act="qadding"] svg{width:20px;height:20px}
 .q-sec{gap:6px}
 .q-foot{padding-top:8px}
 @media (max-height:900px){.keypad button{min-height:38px}.qlog .chips .chip{min-height:40px}}
