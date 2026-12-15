@@ -745,6 +745,45 @@ button.up-row:active{background:var(--surface2);transform:scale(.99)}
 .menu-row.danger{color:var(--bad)}
 .sheet-gap{min-width:64px}
 .pick-sheet .sheet-head h2{text-align:center}
+/* PR5 money */
+.money-hero{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 16px 20px;border:0;width:100%;font:inherit;color:var(--fg)}
+button.money-hero{cursor:pointer}
+.money-hero .hero-num{font-size:clamp(52px,17vw,64px);letter-spacing:-2.5px}
+.money-hero .hero-num.over{color:var(--accent-hover)}
+.hero-label{font-size:1rem;color:var(--muted)}
+.hero-sub{font-size:.875rem;color:var(--muted)}
+.hero-sub-row{display:flex;align-items:center;gap:12px}
+.where-card{gap:12px}
+.where-btn{display:flex;flex-direction:column;gap:12px;background:none;border:0;padding:0;margin:0;font:inherit;color:var(--fg);text-align:left;cursor:pointer;width:100%}
+.where-btn:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:12px}
+.where-card .where-row{display:flex;align-items:center;gap:12px;min-height:44px;font-size:.9375rem}
+.where-card .where-row .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where-card .where-row .num{font-weight:600}
+.where-row::before{display:none}
+.cat-ic{width:34px;height:34px;border-radius:11px;box-shadow:none;background:color-mix(in srgb,var(--c) 22%,#FCF8F2);color:color-mix(in srgb,var(--c) 55%,#2A1E14)}
+.sq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sqt{aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:2px;padding:14px 12px;background:var(--surface);border:0;border-radius:22px;box-shadow:var(--cast);text-align:left;cursor:pointer;font:inherit;color:var(--fg);min-width:0}
+.sqt:active{background:var(--surface2);transform:scale(.98)}
+.sqt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sqt-n{font-size:.875rem;font-weight:600}
+.sqt-v{font-size:clamp(1.5rem,7.4vw,1.875rem);font-weight:700;letter-spacing:-1px;line-height:1;max-width:100%;white-space:nowrap}
+.sqt-l{font-size:.8125rem;color:var(--muted)}
+.good{color:var(--good-ink)}.bad{color:var(--bad)}
+.chip-note{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--sunk);color:var(--fg2);font-size:.8125rem;font-weight:500}
+.setup{padding:12px 16px}
+.setup .btn.primary{flex:1}
+.q-head-r{flex-wrap:nowrap;gap:4px}
+.qlog{gap:10px;padding-top:14px}
+.q-amt{padding:0}
+.q-amt output{font-size:2.5rem}
+.keypad{gap:5px}
+.keypad button{min-height:40px;font-size:1.25rem;border-radius:12px}
+.qlog .q-cats{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:7px 16px;margin-block:-7px;scrollbar-width:none}
+.q-cats::-webkit-scrollbar{display:none}
+.q-cats .chip{flex:none}
+.q-sec{gap:6px}
+.q-foot{padding-top:8px}
+@media (max-height:900px){.keypad button{min-height:38px}.qlog .chips .chip{min-height:40px}}
 </style>
 
 </head>
