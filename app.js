@@ -34,7 +34,7 @@ function fabFor(){
 
 /* ---------- constants ---------- */
 const BUILD = 55;   // bump with CACHE in sw.js
-const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR"];
+const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR","PHP","MXN","BRL","ZAR","ILS"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
 const CATS = ["Accommodation","Food","Groceries","Transport","Travel","School","Fun","Shopping","Phone & bills","Other"];
@@ -49,7 +49,7 @@ const ADDR_KINDS = ["Residence","University","Friend","Work","Health","Other"];
 const DECISIONS = ["hell yeah","uh think harder first","noh"];
 const TIERS = ["Must go","Not must but like to go","Okay if convenient","If got time","Meh"];
 
-const DEFAULT_SETTINGS = {homeCity:"", homeCountry:"", city:"Madrid", country:"Spain", school:"IE University", start:"2027-01-11", end:"2027-05-28", home:"SGD", local:"EUR", myName:"", budget:1500, rates:Object.assign({},DEFAULT_RATES_SGD), hasExamples:false};
+const DEFAULT_SETTINGS = {homeCity:"", homeCountry:"", city:"", country:"", school:"", start:"", end:"", home:"", local:"", myName:"", budget:0, rates:Object.assign({},DEFAULT_RATES_SGD)};
 
 /* ---------- state ---------- */
 let S = {};
@@ -60,10 +60,15 @@ try { const t = localStorage.getItem("xc.tab"); if (t) ui.tab = t; } catch(e){}
 
 /* ---------- storage: account (db) with device cache ---------- */
 let db = null, uid = null; const pending = {}; let flushTimer = null;
-function cacheLocal(){ try { localStorage.setItem("xc.data", JSON.stringify(S)); } catch(e){} }
+// Demo: example data in memory only. While it is on (and not briefly swapped to the real data), nothing is saved, synced or cached.
+const DEMO = {on:false, real:null, swap:false};
+const frozen = () => DEMO.on && !DEMO.swap;
+// Run fn against the real data while a demo is showing (a late sign-in snapshot must not touch the demo)
+function realS(fn){ if (!DEMO.on) return fn(); const d = S; S = DEMO.real; DEMO.swap = true; try { return fn(); } finally { DEMO.real = S; S = d; DEMO.swap = false; render(); } }
+function cacheLocal(){ if (frozen()) return; try { localStorage.setItem("xc.data", JSON.stringify(S)); } catch(e){} }
 function loadLocal(){ try { const raw = localStorage.getItem("xc.data"); if (raw){ const d = JSON.parse(raw); merge(d); return true; } } catch(e){} return false; }
 function merge(d){ SECTIONS.forEach(k=>{ if (d && d[k] !== undefined) S[k] = k==="settings" ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), d[k]) : d[k]; }); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); }
-function save(...secs){ cacheLocal(); render(); cloudPush(secs.length?secs:SECTIONS); if (secs.some(k=>GS_SECS.includes(k))) gsSoon(); if (!secs.length || secs.some(k=>["trips","stops","deadlines","settings"].includes(k))) shSoon(); }
+function save(...secs){ if (frozen()){ render(); return; } cacheLocal(); render(); cloudPush(secs.length?secs:SECTIONS); if (secs.some(k=>GS_SECS.includes(k))) gsSoon(); if (!secs.length || secs.some(k=>["trips","stops","deadlines","settings"].includes(k))) shSoon(); }
 // One-time repair: exams could be ticked off before; they never should be. Idempotent.
 function repairExamDone(){ let n = 0; S.deadlines.forEach(d=>{ if (d.kind==="Exam" && d.done){ d.done = false; n++; } }); return n>0; }
 async function initStore(){
@@ -170,6 +175,53 @@ async function signOut(force){
   render();
 }
 const clean = o => JSON.parse(JSON.stringify(o));
+/* ---------- delete account ----------
+   Removes everything under users/{uid}, the username, this person's own docs in shared trips (a trip with nobody else in it goes entirely;
+   otherwise they just leave it), the phone's copy, then the sign-in itself. If Google wants a recent sign-in, ask once more and retry. */
+async function wipeCloud(u){
+  const ref = db.collection("users").doc(u);
+  const delAll = async col => { const snap = await col.get(); await Promise.all(snap.docs.map(d=>d.ref.delete().catch(()=>{}))); };
+  // shared trips first, while the rules still see this person as a member
+  try {
+    const mine = await db.collection("shared").where("memberUids","array-contains",u).get();
+    for (const t of mine.docs){
+      const tr = t.ref, d = t.data(), owner = (d.ownerUid || (d.memberUids||[])[0])===u, alone = (d.memberUids||[]).every(x=>x===u);
+      await tr.collection("routes").doc(u).delete().catch(()=>{}); await tr.collection("busy").doc(u).delete().catch(()=>{});
+      for (const sub of ["expenses","plans","ideas"]){
+        try { const sn = await tr.collection(sub).get(); await Promise.all(sn.docs.filter(x=>alone&&owner || x.data().createdBy===u).map(x=>x.ref.delete().catch(()=>{}))); } catch(e){}
+      }
+      if (alone && owner){ try { await delAll(tr.collection("invites")); await delAll(tr.collection("routes")); await delAll(tr.collection("busy")); } catch(e){} await tr.delete().catch(()=>{}); }
+      else await tr.update({memberUids: firebase.firestore.FieldValue.arrayRemove(u)}).catch(()=>{});
+    }
+  } catch(e){}
+  try { if (AUTH.username) await db.collection("usernames").doc(AUTH.username).delete(); } catch(e){}
+  for (const sec of SECTIONS.slice(1)) { try { await delAll(ref.collection(sec)); } catch(e){} }
+  await ref.delete();
+}
+let DELETING = false;
+async function deleteAccount(){
+  const auth = firebase.auth(), user = auth.currentUser; if (!user || DELETING) return;
+  DELETING = true; toast("Deleting your account…");
+  try {
+    // stop listening first, so the deletes aren't answered with permission errors
+    CLOUD.unsub.forEach(u=>{ try{u();}catch(e){} }); CLOUD.unsub = []; CLOUD.ref = null; if (SH.unsub){ SH.unsub(); SH.unsub = null; } Object.values(SH.subs).forEach(a=>a.forEach(u=>u())); SH.subs = {};
+    await wipeCloud(user.uid);
+    try { await user.delete(); }
+    catch(e){
+      if (e.code!=="auth/requires-recent-login") throw e;
+      const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:"select_account"});
+      await user.reauthenticateWithPopup(p); await auth.currentUser.delete();
+    }
+    S = blank(); CLOUD.uid = null; CLOUD.ref = null; CLOUD.ready = false; CLOUD.remote = {}; CLOUD.first = {};
+    try { Object.keys(localStorage).filter(k=>k.startsWith("xc.")).forEach(k=>localStorage.removeItem(k)); } catch(e){}
+    AUTH.user = null; AUTH.state = "out"; AUTH.username = ""; AUTH.unameLoaded = false; ui.tab = "home"; ui.more = null; SH.status = "off"; SH.trips = [];
+    DELETING = false; render(); toast("Your account is deleted");
+  } catch(e){
+    DELETING = false;
+    const m = e && e.code==="auth/popup-closed-by-user" || e && e.code==="auth/cancelled-popup-request" ? "Not deleted\nSign in again to confirm" : "Couldn't delete your account\nCheck your connection and try again";
+    toast(m); if (CLOUD.uid && auth.currentUser) { CLOUD.uid = null; try { await onUser(auth.currentUser); } catch(x){} }
+  }
+}
 async function startCloud(user){
   const owner = localOwner(); let dirty = false; try { dirty = !!localStorage.getItem("xc.dirty"); } catch(e){}
   // First sign-in on this phone: upload what's here. Someone else's data on this phone: drop it. Otherwise the account is the truth.
@@ -180,23 +232,23 @@ async function startCloud(user){
   const profile = {name:user.displayName||"", email:user.email||"", photo:user.photoURL||"", lastSeen:firebase.firestore.FieldValue.serverTimestamp(), app:"mantou"};
   try { const d = await CLOUD.ref.get(); if (!d.exists) profile.createdAt = firebase.firestore.FieldValue.serverTimestamp(); } catch(e){}
   CLOUD.ref.set(profile, {merge:true}).catch(()=>{});
-  CLOUD.unsub.push(CLOUD.ref.onSnapshot(d=>{
+  CLOUD.unsub.push(CLOUD.ref.onSnapshot(d=>realS(()=>{
     const rs = d.exists && d.data().settings;
     AUTH.username = d.exists && d.data().username || ""; AUTH.unameLoaded = true;
     if (!CLOUD.first.settings){ CLOUD.first.settings = true;
       if (!rs || CLOUD.mode==="merge" && !rs.savedAt) { cloudPush(["settings"]); return gotFirst(); } }
     if (rs){ CLOUD.remote.settings = JSON.stringify(rs); S.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), rs); if (!S.settings.rates) S.settings.rates = Object.assign({},DEFAULT_RATES_SGD); cacheLocal(); render(); }
     gotFirst();
-  }, ()=>{}));
+  }), ()=>{}));
   SECTIONS.slice(1).forEach(sec=>{
-    CLOUD.unsub.push(CLOUD.ref.collection(sec).onSnapshot(snap=>{
+    CLOUD.unsub.push(CLOUD.ref.collection(sec).onSnapshot(snap=>realS(()=>{
       const items = snap.docs.map(d=>Object.assign({}, d.data(), {id:d.id}));
       const map = new Map(items.map(it=>[it.id, JSON.stringify(clean(it))]));
       let next = items;
       if (!CLOUD.first[sec]){ CLOUD.first[sec] = true;
         if (CLOUD.mode==="merge"){ const extra = (S[sec]||[]).filter(it=>!map.has(it.id)); next = items.concat(extra); CLOUD.remote[sec] = map; S[sec] = keepOrder(S[sec], next); cloudPush([sec]); cacheLocal(); render(); gotFirst(); return; } }
       CLOUD.remote[sec] = map; S[sec] = keepOrder(S[sec], next); cacheLocal(); render(); gotFirst();
-    }, e=>syncFail(e, sec)));
+    }), e=>syncFail(e, sec)));
   });
 }
 /* ---------- save status ----------
@@ -233,6 +285,7 @@ function gotFirst(){
   CLOUD.mode = "remote"; CLOUD.ready = true; gsSoon(); moneyTick(); shSoon(); if (repairExamDone()) save("deadlines");
 }
 function cloudPush(secs){
+  if (frozen()) return;
   if (!CLOUD.ref){ if (AUTH.state==="offline") try { localStorage.setItem("xc.dirty","1"); } catch(e){} return; }
   const writes = [];
   secs.forEach(sec=>{
@@ -298,21 +351,110 @@ function nameForm(first){
     <div class="row" style="justify-content:${first?"center":"flex-end"}">${first?"":`<button type="button" class="btn ghost sm" data-act="unameCancel">Cancel</button>`}<button type="button" class="btn primary${first?"":" sm"}" id="unameSave" data-act="unameSave" disabled>${first?"Continue":"Save"}</button></div></form>`;
 }
 function viewPickName(){
-  return `<div class="gate stack"><img class="logo-mark small" src="icons/mark-gradient.svg" alt="" width="96" height="111"><h1 style="font-size:1.6rem">Pick a username</h1>
+  return `<div class="gate stack"><img class="w-mark small" src="icons/mark-gradient.svg" alt="" width="72" height="72"><h1 style="font-size:1.6rem">Pick a username</h1>
     <p class="muted">Your unique name in OneExchange<br>You can change it later in Settings</p>${nameForm(true)}</div>`;
 }
 document.addEventListener("input", ev=>{ if (ev.target.id==="uname"){ const n = normName(ev.target.value); if (n!==ev.target.value) ev.target.value = n; checkName(n); } });
 document.addEventListener("keydown", ev=>{ if (ev.target.id==="uname" && ev.key==="Enter"){ ev.preventDefault(); claimName(); } });
 function viewGate(){
   const busy = AUTH.state==="loading";
-  const msg = AUTH.state==="noconn" ? "You're offline\nConnect to the internet to sign in" : "";
-  return `<div class="gate-bg"></div><div class="gate stack"><img class="logo-mark" src="icons/mark-gradient.svg" alt="" width="150" height="173"><h1>OneExchange</h1>
-    <p class="muted">Budget, trips, flights, flats, timetable and bill splitting, all in one place<br>Sign in to keep everything in your account and use it on any phone</p>
-    ${busy?`<div class="muted small">Loading…</div>`:AUTH.state==="noconn"?`<div class="small msg">${msg}</div>`:`<button class="btn primary gbtn" data-act="signIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.4 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.6 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continue with Google</button>`}
-    ${AUTH.err?`<div class="small msg" style="color:var(--bad)">${esc(AUTH.err)}</div>`:""}
-    ${localOwner()===null && SECTIONS.slice(1).some(k=>(S[k]||[]).length && !S.settings.hasExamples)?`<div class="small muted">What's already on this phone will be moved into your account.</div>`:""}
-    <div class="small muted">Signing in with Google gives the app your name and email only<br>Nothing is posted to your Google account</div></div>`;
+  const line = AUTH.state==="noconn" ? "You're offline, connect to sign in" : AUTH.err ? AUTH.err.split("\n")[0] : "";
+  return `<div class="welcome"><div class="w-main"><img class="w-mark" src="icons/mark-gradient.svg" alt="" width="96" height="96"><h1>OneExchange</h1><p>Your exchange, in one place</p></div>
+    <div class="w-actions">
+      ${busy?`<div class="muted small">Loading…</div>`:AUTH.state==="noconn"?"":`<button class="w-google" data-act="signIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.4 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5H1.4C.5 8.2 0 10 0 12s.5 3.8 1.4 5.5z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.4 0 3.4 2.6 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>Continue with Google</span></button>`}
+      <button class="w-text" data-act="demo">Look around first</button>
+      ${line?`<div class="small w-msg${AUTH.err?" err":""}" role="status">${esc(line)}</div>`:""}
+    </div>
+    <a class="w-priv" href="privacy.html">Privacy</a></div>`;
 }
+/* ---------- demo: example data that is never saved ---------- */
+function startDemo(){
+  if (DEMO.on) return;
+  DEMO.real = S; DEMO.on = true; S = blank(); buildExamples(S);
+  ui.tab = "home"; ui.more = null; ui.openTrip = null; ui.openStay = null; freshScreen(); render();
+}
+function exitDemo(){
+  if (!DEMO.on) return;
+  S = DEMO.real; DEMO.real = null; DEMO.on = false; DEMO.swap = false;
+  ui.tab = "home"; ui.more = null; ui.openTrip = null; ui.openStay = null; closeSheet(); freshScreen(); render();
+}
+function paintDemo(){
+  let el = document.getElementById("demoPill");
+  if (!DEMO.on){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement("div"); el.id = "demoPill"; el.className = "demo-pill"; el.innerHTML = `<span>Demo</span><button data-act="demoExit" aria-label="Exit the demo">Exit</button>`; document.body.appendChild(el); }
+}
+/* ---------- first-run setup: three questions, one per screen ---------- */
+const SETUP = {step:0, city:"", cc:"", ccManual:false, school:"", start:"", end:"", hcity:"", hcc:"", home:"", init:false};
+const curForCC = cc => { const c = CC_CURRENCY[cc]; return CURRENCIES.includes(c) ? c : ""; };
+function needsSetup(){
+  const st = S.settings;
+  if (DEMO.on || st.setupDone || st.city || st.start || st.end) return false;
+  return AUTH.state==="in" ? !!CLOUD.first.settings : true;
+}
+function setupDefaults(){
+  if (SETUP.init) return; SETUP.init = true;
+  let region = "", tz = "";
+  try { region = ((navigator.language||"").split("-")[1]||"").toUpperCase(); } catch(e){}
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone||""; } catch(e){}
+  if (!WORLD_A2.includes(region)) region = Object.keys(CC_TZ).find(c=>CC_TZ[c]===tz) || "";
+  SETUP.hcc = WORLD_A2.includes(region) ? region : "";
+  SETUP.hcity = tz.includes("/") && !/^(Etc|UTC)/.test(tz) ? tz.split("/").pop().replace(/_/g," ") : "";
+  SETUP.home = curForCC(SETUP.hcc);
+}
+function setupOk(){
+  const n = SETUP.step;
+  if (n===0) return !!(SETUP.city.trim() || SETUP.cc);
+  if (n===1) return !!(SETUP.start && SETUP.end && SETUP.end>=SETUP.start);
+  return !!SETUP.home;
+}
+function viewSetup(){
+  setupDefaults();
+  const n = SETUP.step, last = n===2;
+  const countries = (id, v) => `<div class="field"><label for="${id}">Country</label><select id="${id}">${COUNTRY_OPTS().map(([c,nm])=>`<option value="${esc(c)}"${c===v?" selected":""}>${esc(nm)}</option>`).join("")}</select></div>`;
+  const body = n===0 ? `<h1>Where are you going</h1>
+      <div class="field"><label for="su_city">City</label><input id="su_city" value="${esc(SETUP.city)}" autocomplete="off" autocapitalize="words" enterkeyhint="next"></div>
+      ${countries("su_cc", SETUP.cc)}
+      <div class="field"><label for="su_school">School, optional</label><input id="su_school" value="${esc(SETUP.school)}" autocomplete="off" autocapitalize="words"></div>`
+    : n===1 ? `<h1>When</h1>
+      <div class="field"><label for="su_start">You arrive</label><input id="su_start" type="date" value="${esc(SETUP.start)}"></div>
+      <div class="field"><label for="su_end">You leave</label><input id="su_end" type="date" value="${esc(SETUP.end)}" min="${esc(SETUP.start)}"></div>`
+    : `<h1>Where's home</h1>
+      <div class="field"><label for="su_hcity">City</label><input id="su_hcity" value="${esc(SETUP.hcity)}" autocomplete="off" autocapitalize="words"></div>
+      ${countries("su_hcc", SETUP.hcc)}
+      <div class="field"><label for="su_home">Home currency</label><select id="su_home" data-q="1"><option value="">Choose a currency</option>${CURRENCIES.map(c=>`<option${c===SETUP.home?" selected":""}>${c}</option>`).join("")}</select></div>`;
+  return `<div class="onboard"><div class="su-top"><button class="w-text sm" data-act="setupLater">Later</button></div>
+    <form class="su-body" id="setupForm">${body}</form>
+    <div class="su-foot"><div class="dots" role="img" aria-label="Step ${n+1} of 3">${[0,1,2].map(i=>`<i${i===n?' class="on"':""}></i>`).join("")}</div>
+      <div class="su-btns">${n>0?`<button class="btn" data-act="setupBack">Back</button>`:`<span></span>`}<button class="btn primary" id="suNext" data-act="setupNext"${setupOk()?"":" disabled"}>${last?"Done":"Next"}</button></div></div></div>`;
+}
+function setupFinish(){
+  const st = S.settings;
+  Object.assign(st, {city:SETUP.city.trim(), country:ccName(SETUP.cc), school:SETUP.school.trim(), start:SETUP.start, end:SETUP.end,
+    homeCity:SETUP.hcity.trim(), homeCountry:ccName(SETUP.hcc), home:SETUP.home, local:curForCC(SETUP.cc)||SETUP.home, setupDone:true});
+  ui.tab = "home"; save("settings");
+}
+document.addEventListener("input", e=>{
+  const id = e.target.id; if (!id || !id.startsWith("su_")) return;
+  const v = e.target.value, map = {su_city:"city", su_school:"school", su_start:"start", su_end:"end", su_hcity:"hcity", su_home:"home"};
+  if (map[id]) SETUP[map[id]] = v;
+  if (id==="su_start" && SETUP.end && SETUP.end<v){ SETUP.end = ""; const en = document.getElementById("su_end"); if (en) en.value = ""; }
+  const nx = document.getElementById("suNext"); if (nx) nx.disabled = !setupOk();
+});
+document.addEventListener("change", async e=>{
+  const id = e.target.id; if (!id || !id.startsWith("su_")) return;
+  if (id==="su_cc"){ SETUP.cc = e.target.value; SETUP.ccManual = true; const nx = document.getElementById("suNext"); if (nx) nx.disabled = !setupOk(); return; }
+  if (id==="su_hcc"){ SETUP.hcc = e.target.value; const c = curForCC(SETUP.hcc); if (c){ SETUP.home = c; const h = document.getElementById("su_home"); if (h) h.value = c; } const nx = document.getElementById("suNext"); if (nx) nx.disabled = !setupOk(); return; }
+  if (id==="su_start"){ const en = document.getElementById("su_end"); if (en) en.min = e.target.value; }
+  // typing a city fills in its country: a known country name, a place looked up before, or OpenStreetMap (same lookup as a trip's stop)
+  if (id==="su_city"){
+    const city = e.target.value.trim(); if (!city || SETUP.ccManual) return;
+    const set = cc => { if (!cc || SETUP.ccManual) return; SETUP.cc = cc; render(); };
+    const known = ccFromName(city.split(",").pop()) || GEO["cc:"+city]; if (known) return set(known);
+    try { const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&accept-language=en&q="+encodeURIComponent(city))).json();
+      const cc = j && j[0] && j[0].address && (j[0].address.country_code||"").toUpperCase(); if (cc){ GEO["cc:"+city] = cc; try { localStorage.setItem("xc.geo", JSON.stringify(GEO)); } catch(x){} set(cc); } } catch(x){}
+  }
+});
+document.addEventListener("submit", e=>{ if (e.target.id==="setupForm"){ e.preventDefault(); const nx = document.getElementById("suNext"); if (nx && !nx.disabled) nx.click(); } });
 async function joinFromLink(){
   const m = location.hash.match(/^#join=([A-Za-z0-9_-]{6,40})(?:\.([A-Za-z0-9_-]{20,64}))?$/); if (!m) return;
   history.replaceState(null, "", location.pathname + location.search);
@@ -339,10 +481,10 @@ const fmtD = (s,opts) => s ? parseD(s).toLocaleDateString(undefined, opts||{day:
 const fmtDW = s => fmtD(s,{weekday:"short",day:"numeric",month:"short"});
 const fmtTime = s => s && s.length>10 ? s.slice(11,16) : "";
 const dowIdx = s => (parseD(s).getDay()+6)%7;
-function rate(cur){ const r = S.settings.rates||{}; const home = S.settings.home; if (cur===home) return 1; const a = r[cur], b = r[home]; if (a==null) return 1; return b ? a/b : a; }
+function rate(cur){ const r = S.settings.rates||{}; const home = H(); if (cur===home) return 1; const a = r[cur], b = r[home]; if (a==null) return 1; return b ? a/b : a; }
 // rates are stored as "1 unit = x SGD"; convert via SGD so the home currency can change.
-const toHome = (amt,cur) => (Number(amt)||0) * rate(cur||S.settings.home);
-function money(v,cur,dp){ cur = cur||S.settings.home; const n = Number(v)||0; const d = dp!=null?dp:(["JPY","KRW","IDR"].includes(cur)?0:(Math.abs(n)>=1000?0:2));
+const toHome = (amt,cur) => (Number(amt)||0) * rate(cur||H());
+function money(v,cur,dp){ cur = cur||H(); const n = Number(v)||0; const d = dp!=null?dp:(["JPY","KRW","IDR"].includes(cur)?0:(Math.abs(n)>=1000?0:2));
   return esc(cur)+" "+n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function splitNames(s){ return String(s||"").split(",").map(x=>x.trim()).filter(Boolean).filter(x=>x.toLowerCase()!=="me"); }
 const isMe = p => !p || p.trim().toLowerCase()==="me";
@@ -365,15 +507,15 @@ const tripOpts = () => [["","(none)"]].concat(S.trips.map(t=>[t.id,t.name]));
 const GROUP_KINDS = [["trip","Trip"],["flat","Flatmates"],["friends","Friends"]];
 const SPLIT_MODES = [["equal","Equally"],["exact","Exact amounts"],["shares","Shares"],["percent","Percentages"]];
 const SCHEMA = {
-  recurring:{title:"Recurring bill", fields:[{k:"note",label:"What is it?",type:"text",req:true,full:true},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.local},
+  recurring:{title:"Recurring bill", fields:[{k:"note",label:"What is it?",type:"text",req:true,full:true},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>L()},
     {k:"cat",label:"Category",type:"select",opts:()=>CATS.map(c=>[c,c]),def:"Phone & bills"},{k:"next",label:"Next payment",type:"date",req:true,def:()=>addMonth(today(), 1),hint:"Then the same day every month"},
     {k:"paidWith",label:"Paid with",type:"select",opts:()=>[["","Not saying"]].concat(METHODS().map(m=>[m,m])),full:true}]},
-  income:{title:"Money in", fields:[{k:"note",label:"Where it comes from",type:"text",req:true,full:true,hint:"Savings, allowance from home, scholarship, part-time pay"},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.home},
+  income:{title:"Money in", fields:[{k:"note",label:"Where it comes from",type:"text",req:true,full:true,hint:"Savings, allowance from home, scholarship, part-time pay"},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>H()},
     {k:"monthly",label:"Every month",type:"checkbox"}]},
-  owed:{title:"Money owed back", fields:[{k:"note",label:"What is it?",type:"text",req:true,full:true,hint:"Flat deposit, refund, reimbursement"},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.local},
+  owed:{title:"Money owed back", fields:[{k:"note",label:"What is it?",type:"text",req:true,full:true,hint:"Flat deposit, refund, reimbursement"},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>L()},
     {k:"due",label:"Expected by",type:"date"},{k:"received",label:"Received",type:"checkbox"}]},
   expenses:{title:"Expense", fields:[
-    {k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.local},
+    {k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>L()},
     {k:"cat",label:"Category",type:"select",opts:()=>CATS.map(c=>[c,c]),def:"Food"},{k:"date",label:"Date",type:"date",def:today},
     {k:"note",label:"What was it?",type:"text",full:true},
     {k:"paidBy",label:"Paid by",type:"text",def:"me",hint:"\"me\" or a friend's name"},{k:"splitWith",label:"Split with",type:"text",hint:"Friends' names, comma separated"},
@@ -388,11 +530,11 @@ const SCHEMA = {
   flights:{title:"Flight", fields:[{k:"from",label:"From (airport code)",type:"text",req:true,upper:true},{k:"to",label:"To (airport code)",type:"text",req:true,upper:true},
     {k:"dep",label:"Departs",type:"datetime-local",req:true},{k:"arr",label:"Arrives",type:"datetime-local"},{k:"airline",label:"Airline",type:"text"},{k:"num",label:"Flight no.",type:"text",upper:true},
     {k:"ref",label:"Booking ref",type:"text",upper:true},{k:"status",label:"Status",type:"select",opts:()=>[["idea","Just an idea"],["watching","Watching price"],["booked","Booked"]],def:"booked"},
-    {k:"price",label:"Price",type:"number"},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.home},{k:"note",label:"Notes (baggage, seat, terminal)",type:"text",full:true}]},
+    {k:"price",label:"Price",type:"number"},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>H()},{k:"note",label:"Notes (baggage, seat, terminal)",type:"text",full:true}]},
   stays:{title:"Accommodation", fields:[{k:"name",label:"Name",type:"text",req:true,full:true},{k:"kind",label:"Type",type:"select",opts:()=>["Student housing","Hostel","Hotel","Airbnb","Friend's place","Other"].map(x=>[x,x]),def:"Hostel"},
     {k:"status",label:"Status",type:"select",opts:()=>[["idea","Shortlisted"],["booked","Booked"]],def:"booked"},
     {k:"checkin",label:"Check-in",type:"date",req:true},{k:"checkout",label:"Check-out",type:"date",req:true},{k:"address",label:"Address",type:"text",full:true},
-    {k:"ref",label:"Booking ref",type:"text"},{k:"paid",label:"Already paid",type:"checkbox"},{k:"price",label:"Total price",type:"number"},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>S.settings.local},{k:"note",label:"Notes",type:"text",full:true}]},
+    {k:"ref",label:"Booking ref",type:"text"},{k:"paid",label:"Already paid",type:"checkbox"},{k:"price",label:"Total price",type:"number"},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>L()},{k:"note",label:"Notes",type:"text",full:true}]},
   classes:{title:"Class", fields:[{k:"code",label:"Course code",type:"text",upper:true},{k:"name",label:"Course name",type:"text",req:true},{k:"day",label:"Day",type:"select",opts:()=>DAYS.map((d,i)=>[String(i),d]),def:"0"},{k:"date",label:"Date",type:"date",hint:"Only for a one-off class"},{k:"kind",label:"Type",type:"select",opts:()=>["Lecture","Tutorial","Lab","Seminar"].map(x=>[x,x]),def:"Lecture"},
     {k:"start",label:"Starts",type:"time",req:true},{k:"end",label:"Ends",type:"time",req:true},{k:"room",label:"Room",type:"text"},{k:"prof",label:"Lecturer",type:"text"},{k:"ects",label:"Credits (ECTS)",type:"number"}]},
   deadlines:{title:"Deadline", fields:[{k:"title",label:"What's due",type:"text",req:true,full:true},{k:"kind",label:"Type",type:"select",opts:()=>["Assignment","Exam","Admin","Visa / permit"].map(x=>[x,x]),def:"Assignment"},{k:"course",label:"Course code",type:"text",upper:true},{k:"due",label:"Date",type:"date",req:true},
@@ -406,7 +548,7 @@ const SCHEMA = {
   contacts:{title:"Emergency contact", fields:[{k:"label",label:"Who",type:"text",req:true,full:true},{k:"value",label:"Phone / email",type:"text",req:true,full:true},{k:"note",label:"Notes",type:"text",full:true}]},
   places:{title:"Place", fields:[{k:"name",label:"Name",type:"text",req:true,full:true},{k:"kind",label:"Type",type:"select",opts:()=>PLACE_KINDS.map(([k])=>k).map(x=>[x,x]),def:"Food"},{k:"city",label:"City",type:"text"},{k:"tripId",label:"For trip",type:"select",opts:tripOpts,full:true},{k:"address",label:"Address",type:"text",full:true},{k:"link",label:"Link",type:"text",full:true,hint:"Google Maps, Wanderlog or a website"},{k:"visited",label:"Been there",type:"checkbox"},{k:"note",label:"Notes",type:"text",full:true}]},
   sharedTrips:{title:"Group", fields:[{k:"name",label:"Name",type:"text",req:true,full:true},{k:"kind",label:"Kind",type:"select",opts:()=>GROUP_KINDS,def:"trip",full:true},{k:"dest",label:"Destination (trips)",type:"text",full:true},{k:"start",label:"Start (trips)",type:"date"},{k:"end",label:"End (trips)",type:"date"},
-    {k:"members",label:"Who's in it",type:"text",req:true,full:true,hint:"Names, comma separated\nInclude yourself",def:()=>myName()},{k:"cur",label:"Split bills in",type:"select",opts:curOpts,def:"EUR"}]},
+    {k:"members",label:"Who's in it",type:"text",req:true,full:true,hint:"Names, comma separated\nInclude yourself",def:()=>myName()},{k:"cur",label:"Split bills in",type:"select",opts:curOpts,def:()=>L()}]},
   sharedPlans:{title:"Plan", fields:[{k:"title",label:"What",type:"text",req:true,full:true},{k:"date",label:"Date",type:"date",req:true},{k:"time",label:"Time",type:"time"},{k:"place",label:"Where",type:"text",full:true},{k:"note",label:"Notes",type:"text",full:true}]},
   sharedIdeas:{title:"Idea", fields:[{k:"title",label:"What",type:"text",req:true,full:true},{k:"place",label:"Where",type:"text",full:true},{k:"note",label:"Notes",type:"text",full:true}]},
   sharedExp:{title:"Shared expense", fields:[{k:"note",label:"What was it?",type:"text",req:true,full:true},{k:"amount",label:"Amount",type:"number",req:true},{k:"cur",label:"Currency",type:"select",opts:curOpts,def:()=>{ const t = shTrip(SH.open); return t&&t.cur||"EUR"; }},
@@ -639,7 +781,7 @@ function renderTabs(){
 const SC = () => document.getElementById("app");
 function topBar(title, back){
   // Same header on every page: title on the left, Back on sub-pages
-  return `<header class="top${SC().scrollTop>4?" stuck":""}" id="topbar"><h1>${title==="OneExchange"?'<img class="top-mark" src="icons/mark-gradient.svg" alt="" width="22" height="25">':""}${esc(title)}</h1><div class="top-r">${ui.tab==="money"?syncBadge():""}${back||""}</div></header>`;
+  return `<header class="top${SC().scrollTop>4?" stuck":""}" id="topbar"><h1>${title==="OneExchange"?'<img class="top-mark" src="icons/mark-gradient.svg" alt="" width="24" height="24">':""}${esc(title)}</h1><div class="top-r">${ui.tab==="money"?syncBadge():""}${back||""}</div></header>`;
 }
 function renderTop(){}
 // Belt and braces for iPhone: if anything ever scrolls sideways (page or sheet), put it straight back
@@ -651,8 +793,7 @@ document.addEventListener("scroll", e=>{ if (e.target.id!=="app") return; const 
 function examplesBanner(){
   if (ui.tab!=="home") return "";
   const nothing = SECTIONS.slice(1).every(k=>!S[k].length);
-  if (S.settings.hasExamples) return `<div class="expill"><span>Example data</span><button class="btn sm" data-act="clearEx">Clear</button></div>`;
-  if (nothing) return `<div class="expill"><span>Nothing here yet</span><span class="row"><button class="btn sm" data-act="settings">Set details</button><button class="btn sm primary" data-act="loadEx">Load examples</button></span></div>`;
+  if (nothing && !DEMO.on) return `<div class="expill"><span>Nothing here yet</span><span class="row"><button class="btn sm" data-act="settings">Set details</button><button class="btn sm primary" data-act="demo">Look around</button></span></div>`;
   return "";
 }
 
@@ -740,12 +881,12 @@ function monthExpenses(m){ return S.expenses.filter(e=>(e.date||"").slice(0,7)==
 const SYM = {EUR:"€",GBP:"£",SGD:"S$",USD:"US$"};
 const NO_CENTS = ["JPY","KRW","IDR","HUF","ISK"];
 function cash(v, cur, dp){
-  cur = cur || S.settings.local; const n = Number(v)||0, a = Math.abs(n);
+  cur = cur || L(); const n = Number(v)||0, a = Math.abs(n);
   const d = dp!=null ? dp : NO_CENTS.includes(cur) || a>=100 || Math.abs(a-Math.round(a))<0.005 ? 0 : 2;
   return (n<0?"−":"")+esc(SYM[cur]||cur+" ")+a.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
 }
-const L = () => S.settings.local || "EUR";
-const H = () => S.settings.home || "SGD";
+const H = () => S.settings.home || "USD";
+const L = () => S.settings.local || H();
 // 1 unit of cur in SGD today; an unknown currency counts as the home currency, like rate() does
 function liveFx(cur){ const r = S.settings.rates||{}; if (cur==="SGD") return 1; if (r[cur]!=null) return r[cur]; return r[H()]||1; }
 const fxOf = e => Number(e.fx)>0 ? Number(e.fx) : liveFx(e.cur||H());
@@ -1993,7 +2134,9 @@ function settingsView(){
     <div class="sgroup list">${setSwitch(S.settings.notify&&notifyOn()?"notifyOff":"notifyOn","Notifications",S.settings.notify&&notifyOn())}${setSwitch("autoRates","Exchange rates update daily",st.autoRates!==false)}${stale?setRow("ratesNow","Rates are out of date","Update now",{noChev:true}):""}</div>
     <div class="sgroup list">${setRow("export","Export backup")}${setRow("import","Import backup")}<div class="hint" id="ioMsg"></div></div>
     <div class="sgroup list"><button class="item srow noarrow" data-act="setAdv" aria-expanded="${esc(!!ui.advOpen)}"><span class="main t">Advanced</span>${svg(ui.advOpen?"chevup":"chevdown","sm chev")}</button>${ui.advOpen?`<div class="adv">${gsCard()}</div>`:""}</div>
-    <div class="sgroup list">${setRow("wipe", ui.wipeArm?"Tap again to erase everything":"Erase all data", "", {danger:true, noChev:true})}</div>
+    ${st.hasExamples&&!DEMO.on?`<div class="sgroup list">${setRow("clearEx", ui.exArm?"Tap again to remove example data":"Remove example data", "", {noChev:true})}</div>`:""}
+    <div class="sgroup list"><a class="item srow" href="privacy.html" target="_blank" rel="noopener"><span class="main t">Privacy</span></a></div>
+    <div class="sgroup list">${setRow("wipe", ui.wipeArm?"Tap again to erase everything":"Erase all data", "", {danger:true, noChev:true})}${AUTH.state==="in"&&!DEMO.on?setRow("delAcct", ui.delArm?"Tap again to delete your account":"Delete account", "", {danger:true, noChev:true}):""}</div>
     <div class="set-foot small muted"><span>Version ${BUILD}</span><button class="btn ghost sm" data-act="refreshApp">Refresh app</button></div>`;
 }
 
@@ -2049,9 +2192,10 @@ function gsFromV(sec, row, old){
 }
 const gsSyncable = (sec, it) => !(sec==="expenses" && it.settle);
 function gsTomb(sec, id){ if (!GS_SECS.includes(sec) || GS.st.base[id]===undefined) return; (GS.st.tomb[sec] = GS.st.tomb[sec]||[]).push(id); gsStore(); }
-function gsSoon(){ if (!S.settings.gsync || GS.applying) return; clearTimeout(GS.timer); GS.timer = setTimeout(()=>gsSync(false), 2500); }
+function gsSoon(){ if (frozen() || !S.settings.gsync || GS.applying) return; clearTimeout(GS.timer); GS.timer = setTimeout(()=>gsSync(false), 2500); }
 
 async function gsSync(manual){
+  if (frozen()) return;
   // With accounts on, only sync once the account's copy has loaded, or stale phone data could overwrite the sheet.
   const cfg = S.settings.gsync; if (!cfg || AUTH.state!=="local" && !(AUTH.state==="in" && CLOUD.ready)) return;
   if (S.settings.hasExamples){ GS.err = "Clear the example data first, so it doesn't end up in your sheets"; render(); return; }
@@ -2171,7 +2315,7 @@ async function onReceipt(file){
     const g = parseReceipt(res.data.text||"");
     OCR.busy = false; render();
     if (!g.amount) toast("Couldn't find the total\nFill it in yourself");
-    openSheet("qlog", null, Object.assign({cur:S.settings.local||"EUR"}, OCR.trip?{tripId:OCR.trip, cat:"Travel"}:{}, g));
+    openSheet("qlog", null, Object.assign({cur:L()}, OCR.trip?{tripId:OCR.trip, cat:"Travel"}:{}, g));
   } catch(e){ OCR.busy = false; render(); toast("Couldn't read that photo\nTry again in better light"); }
 }
 const toNum = s => { s = s.replace(/\s/g,""); if (/,\d{2}$/.test(s)) s = s.replace(/\./g,"").replace(",","."); else s = s.replace(/,/g,""); return Number(s); };
@@ -2217,6 +2361,7 @@ async function notify(title, body, key){
   try { new Notification(title, opts); } catch(e){}
 }
 function runChecks(){
+  if (frozen()) return;
   moneyTick();
   if (!S.settings.notify || S.settings.hasExamples) return;
   const t = today(), tm = addDays(t,1), m = t.slice(0,7), st = S.settings;
@@ -2254,9 +2399,9 @@ function mapItems(){
   const out = [];
   if (MAP.show.bucket) S.bucket.forEach(b=>out.push({k:"bucket", q:[b.city,b.country].filter(Boolean).join(", "), t:[b.city,b.country].filter(Boolean).join(", "), s:[b.tierG,b.todo].filter(Boolean).join(", "), sec:"bucket", id:b.id}));
   if (MAP.show.places) S.places.forEach(p=>out.push({k:"places", q:[p.name,p.city||S.settings.city].filter(Boolean).join(", "), t:p.name, s:[p.kind,p.city].filter(Boolean).join(", "), sec:"places", id:p.id}));
-  if (MAP.show.housing) S.housing.forEach(h=>out.push({k:"housing", q:(h.location||"")+", Madrid, Spain", t:h.location||"Flat", s:[h.eur?"€"+h.eur+"/mo":"",h.decision].filter(Boolean).join(", "), sec:"housing", id:h.id}));
+  if (MAP.show.housing) S.housing.forEach(h=>out.push({k:"housing", q:[h.location||"", S.settings.city, S.settings.country].filter(Boolean).join(", "), t:h.location||"Flat", s:[h.eur?"€"+h.eur+"/mo":"",h.decision].filter(Boolean).join(", "), sec:"housing", id:h.id}));
   if (MAP.show.trips) S.trips.filter(t=>t.dest).forEach(t=>out.push({k:"trips", q:t.dest, t:t.name, s:fmtD(t.start)+" – "+fmtD(t.end), sec:"trips", id:t.id}));
-  return out.filter(x=>x.q && x.q.replace(/[, ]|Madrid|Spain/g,"").length>1);
+  return out.filter(x=>x.q && x.q.replace(/[, ]/g,"").replace(S.settings.city||"\u0000","").replace(S.settings.country||"\u0000","").length>1);
 }
 function geoNext(){
   if (MAP.timer) return;
@@ -2950,10 +3095,10 @@ function sosCards(){
 }
 
 /* ---------- examples ---------- */
-function loadExamples(){
+function buildExamples(s){
   const t = today(), d = n => addDays(t,n), mon = addDays(t, -dowIdx(t));
-  const s = S; const id = uidGen;
-  Object.assign(s.settings,{city:"Madrid",country:"Spain",school:"IE University",start:addDays(t,-40),end:addDays(t,110),local:"EUR",budget:1900,hasExamples:true});
+  const id = uidGen;
+  Object.assign(s.settings,{city:"Madrid",country:"Spain",school:"IE University",start:addDays(t,-40),end:addDays(t,110),home:"SGD",local:"EUR",homeCity:"Singapore",homeCountry:"Singapore",myName:"Alex",budget:1900,setupDone:true});
   const tripA = id(), tripB = id(), tripC = id();
   s.trips = [{id:tripA,name:"Barcelona weekend",dest:"Barcelona",start:d(9),end:d(11),budget:350,note:"AVE train is about 2.5 h; compare with flights"},{id:tripB,name:"Toledo day trip",dest:"Toledo",start:d(-12),end:d(-12),budget:90},{id:tripC,name:"Lisbon over the long weekend",dest:"Lisbon, Portugal",start:d(30),end:d(33),budget:450}];
   s.plans = [{id:id(),tripId:tripA,date:d(9),time:"18:00",title:"Check in, walk the Gothic Quarter",place:"Barri Gòtic"},{id:id(),tripId:tripA,date:d(10),time:"10:00",title:"Sagrada Família",place:"Book tickets ahead"},{id:id(),tripId:tripA,date:d(10),time:"20:30",title:"Tapas with the exchange group",place:"El Born"},{id:id(),tripId:tripC,date:d(31),time:"11:00",title:"Belém and pastéis",place:"Belém"}];
@@ -2983,9 +3128,9 @@ function loadExamples(){
   s.places = [{id:id(),name:"Mercado de San Miguel",kind:"Food",city:"Madrid",visited:true,note:"Pricey but fun"},{id:id(),name:"Biblioteca Nacional",kind:"Study spot",city:"Madrid",visited:false},{id:id(),name:"Templo de Debod at sunset",kind:"Sight",city:"Madrid",visited:false},{id:id(),name:"Retiro Park",kind:"Sight",city:"Madrid",visited:true}];
   s.addresses = [{id:id(),name:"My flat",kind:"Residence",address:"Calle Ejemplo 12, 28004 Madrid",note:"Example only, door code 0000"},{id:id(),name:"School",kind:"University",address:"Avenida de Prueba 5, 28006 Madrid",note:""}];
   s.journal = [{id:id(),date:d(-12),title:"Toledo in a day",text:"Early train, got lost in the old town, best marzipan of my life"}];
-  save(...SECTIONS); toast("Example data loaded");
 }
-function clearAll(){ const keepSettings = !S.settings.hasExamples; const st = S.settings; S = blank(); if (keepSettings) S.settings = st; ui.openTrip=null; ui.more=null; save(...SECTIONS); }
+// Old versions wrote examples into the real account; this removes them (Settings shows the row only while that flag is set)
+function clearOldExamples(){ S = blank(); ui.openTrip=null; ui.more=null; save(...SECTIONS); }
 const SPAIN_ADMIN = [["Get your NIE and book the TIE fingerprint appointment (cita previa)","Visa / permit",14],["Register your address (empadronamiento)","Admin",21],["Get the youth transport pass (Abono Joven)","Admin",10],["Get a Spanish SIM","Admin",3],["Confirm course registration with IE","Admin",7],["Check visa / TIE expiry before travelling outside Schengen","Visa / permit",30]];
 const EMERGENCY_STARTER = [["Emergency (EU-wide)","112","Ambulance, fire, police"],["Policía Nacional","091","Report theft or lost passport"],["Your embassy","Add number","Your country's embassy or consulate where you study"],["Travel insurance 24h hotline","Add number",""],["IE University international office","Add contact",""]];
 const STARTER = [["Passport","Before departure"],["Visa / residence permit papers","Before departure"],["Admission letter","Before departure"],["Travel insurance details","Before departure"],["Plug adapter (Type C/F)","Before departure"],["Prescriptions + meds","Before departure"],["Bank card + backup card","Before departure"],["Phone charger + power bank","Weekend trip"],["ID","Weekend trip"],["Toiletries","Weekend trip"],["Deregister address","Going home"],["Close local bank account","Going home"],["Transcript request","Going home"]];
@@ -3206,7 +3351,7 @@ function shMoney(id){
 }
 // Money for a personal trip: expenses tagged with the trip, split with friends by name.
 function tripMoney(id){
-  const tr = S.trips.find(x=>x.id===id), home = S.settings.home;
+  const tr = S.trips.find(x=>x.id===id), home = H();
   const ex = S.expenses.filter(e=>e.tripId===id), items = ex.filter(e=>!e.settle).sort(byRecent), settles = ex.filter(e=>e.settle).sort(byRecent);
   const fl = S.flights.filter(f=>f.dep.slice(0,10)>=tr.start && f.dep.slice(0,10)<=tr.end), st = S.stays.filter(s=>s.checkin<=tr.end && s.checkout>=tr.start);
   const cats = {}; let mine = 0, paid = 0, booked = 0;
@@ -3346,7 +3491,7 @@ function syncMirrors(){
   if (ch){ cacheLocal(); cloudPush(["trips","stops"]); render(); }
 }
 const SHP = {t:0};
-function shSoon(){ clearTimeout(SHP.t); SHP.t = setTimeout(()=>{ try { syncMirrors(); pushRoutes(); pushBusy(); } catch(e){} }, 1200); }
+function shSoon(){ if (frozen()) return; clearTimeout(SHP.t); SHP.t = setTimeout(()=>{ try { syncMirrors(); pushRoutes(); pushBusy(); } catch(e){} }, 1200); }
 const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function routeDoc(tr){
   const pt = p => ({city:String(p.city||"").slice(0,80), cc:p.cc||"", date:p.date||"", transport:p.transport||"", src:p.src||"stop"});
@@ -3397,7 +3542,7 @@ async function leaveShared(id){
 function shareTrip(id){
   const tr = S.trips.find(x=>x.id===id); if (!tr || !db || !uid || SH.status!=="ready") return;
   if (!myName()){ toast("Set your name first\nFriends see it on the trip"); openSheet("settings"); return; }
-  const gid = db.collection("shared").doc().id, first = tripStops(tr)[0], cur = /^[A-Z]{3}$/.test(S.settings.local||"") ? S.settings.local : "EUR";
+  const gid = db.collection("shared").doc().id, first = tripStops(tr)[0], cur = L();
   tr.sharedId = gid; save("trips");
   shWrite("sharedTrips", gid, {id:gid, name:tr.name, kind:"trip", dest:first?placeName(first):"", start:tr.start, end:tr.end, members:[myName()], cur, createdAt:Date.now(), memberUids:[uid], ownerUid:uid})
     .then(ok=>{ if (!ok){ delete tr.sharedId; save("trips"); return; } SH.open = gid; SH.waitUntil = Date.now()+5000; toast("Shared\nNow invite your friends"); render(); });
@@ -3862,10 +4007,16 @@ function slide(back){
   [...app.children].forEach(el=>el.animate([{transform:`translateX(${back?-28:28}px)`, opacity:0}, {transform:"none", opacity:1}], {duration:320, easing:EASE}));
 }
 function render(){
-  const gated = !["in","local","offline"].includes(AUTH.state) && !(AUTH.state==="loading" && localOwner());
+  if (DEMO.swap) return;
+  const gated = !DEMO.on && !["in","local","offline"].includes(AUTH.state) && !(AUTH.state==="loading" && localOwner());
   document.querySelector("nav.tabs").hidden = gated;
-  if (gated){ document.getElementById("app").innerHTML = viewGate(); return; }
-  if (AUTH.state==="in" && AUTH.unameLoaded && !AUTH.username){ document.querySelector("nav.tabs").hidden = true; document.getElementById("app").innerHTML = viewPickName(); paintName(); return; }
+  paintDemo();
+  if (gated){ document.getElementById("fabSlot").innerHTML = ""; document.getElementById("app").innerHTML = viewGate(); return; }
+  if (!DEMO.on && AUTH.state==="in" && AUTH.unameLoaded && !AUTH.username){ document.querySelector("nav.tabs").hidden = true; document.getElementById("fabSlot").innerHTML = ""; document.getElementById("app").innerHTML = viewPickName(); paintName(); return; }
+  if (needsSetup()){ const nv = document.querySelector("nav.tabs"); nv.hidden = true; document.getElementById("fabSlot").innerHTML = ""; const app = SC(), fid = document.activeElement && document.activeElement.id, cur = SETUP.cur===SETUP.step;
+    app.innerHTML = viewSetup(); SETUP.cur = SETUP.step; app.scrollTop = 0; searchSelects(app);
+    if (fid && cur){ const n = document.getElementById(fid); if (n) n.focus({preventScroll:true}); }
+    SCROLL.key = null; return; }
   renderTabs();
   const v = {home:viewHome, money:viewMoney, travel:viewTravel, school:viewSchool, more:viewMore}[ui.tab] || viewHome;
   const app = SC(), key = viewKey(), was = SCROLL.key;
@@ -3887,7 +4038,7 @@ document.addEventListener("click", ev=>{
   if (el.tagName==="A" && el.getAttribute("href")==="#") ev.preventDefault();
   const a = el.dataset.act, ds = el.dataset;
   if (a==="scrim"){ if (ev.target===el) closeSheet(); return; }
-  if (a!=="wipe") ui.wipeArm = false;
+  if (a!=="wipe") ui.wipeArm = false; if (a!=="delAcct") ui.delArm = false; if (a!=="clearEx") ui.exArm = false;
   navigate(a, ds, el, ()=>act(a, ds, el, ev));
 });
 const QACTS = new Set(["qcopy","qk","qcat","qdate","qpw","qgroup","qperson","qadding","qaddp","qmode","qpayer","qitemadd","qitemdel","qitemwho","qsave","qdel"]);
@@ -3982,7 +4133,7 @@ function act(a, ds, el, ev){
     case "outlineFind": { const ta = document.getElementById("ol_txt"), list = parseSessions(ta.value), msg = document.getElementById("olMsg"); if (list.length){ ta.value = sessionsText(list); if (msg) msg.textContent = `Found ${list.length} sessions`; } else if (msg) msg.textContent = "No lines starting with Session and a number"; break; }
     case "spainAdmin": SPAIN_ADMIN.forEach(([title,kind,n])=>S.deadlines.push({id:uidGen(),title,kind,course:"",due:addDays(today(),n),done:false,spain:true,note:"Suggested date, adjust it"})); save("deadlines"); toast("Checklist added"); break;
     case "sosStarter": EMERGENCY_STARTER.forEach(([label,value,note])=>S.contacts.push({id:uidGen(),label,value,note})); save("contacts"); break;
-    case "settle": { const v = Number(ds.v), n = ds.n, sid = uidGen(); S.expenses.push({id:sid,date:today(),cat:"Other",note:"Settled up with "+n,amount:Math.abs(v),cur:S.settings.home,paidBy:v>0?n:"me",splitWith:"",tripId:ds.trip||"",settle:true,person:n,delta:v,createdAt:Date.now()});
+    case "settle": { const v = Number(ds.v), n = ds.n, sid = uidGen(); S.expenses.push({id:sid,date:today(),cat:"Other",note:"Settled up with "+n,amount:Math.abs(v),cur:H(),paidBy:v>0?n:"me",splitWith:"",tripId:ds.trip||"",settle:true,person:n,delta:v,createdAt:Date.now()});
       // a settlement is a transfer: it zeroes the balance and doesn't count as spending
       save("expenses"); if (sheet && sheet.sec==="settleP") closeSheet(); toast("Settled with "+n, sid); break; }
     case "copy": { const v = ds.v; navigator.clipboard.writeText(v).then(()=>toast("Copied"),()=>toast(v)); break; }
@@ -4054,8 +4205,13 @@ function act(a, ds, el, ev){
     case "unameCancel": UNAME.editing = false; UNAME.draft = null; render(); break;
     case "signOut": signOut(ui.signOutArm); break;
     case "gsOff": delete S.settings.gsync; GS.err = ""; cacheLocal(); render(); toast("Sheets unlinked"); break;
-    case "loadEx": loadExamples(); break;
-    case "clearEx": clearAll(); toast("Examples cleared"); break;
+    case "demo": startDemo(); break;
+    case "demoExit": exitDemo(); break;
+    case "setupLater": S.settings.setupDone = true; save("settings"); break;
+    case "setupBack": if (SETUP.step>0){ SETUP.step--; render(); } break;
+    case "setupNext": if (!setupOk()) break; if (SETUP.step<2){ SETUP.step++; render(); } else setupFinish(); break;
+    case "clearEx": if (!ui.exArm){ ui.exArm = true; render(); } else { ui.exArm = false; clearOldExamples(); toast("Example data removed"); } break;
+    case "delAcct": if (!ui.delArm){ ui.delArm = true; render(); } else { ui.delArm = false; deleteAccount(); } break;
     case "export": exportData(); break;
     case "import": document.getElementById("importFile").click(); break;
     case "wipe": if (!ui.wipeArm){ ui.wipeArm = true; render(); } else { ui.wipeArm = false; S = blank(); save(...SECTIONS); toast("Everything erased"); } break;

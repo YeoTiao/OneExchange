@@ -1,6 +1,6 @@
 // Offline support: keep a copy of the app so it opens without a connection.
-const CACHE = "mantou-v61";
-const SHELL = ["./", "index.html", "lib.js", "app.js", "config.js", "manifest.webmanifest", "icons/app-icon.svg", "icons/mark-gradient.svg", "icons/icon-192.png", "icons/icon-apple-180.png", "data/world-50m.json", "vendor/topojson-client.min.js", "icons/icon-512.png", "icons/icon-maskable-512.png", "fonts/Outfit-latin-variable.woff2", "fonts/OFL.txt"];
+const CACHE = "mantou-v62";
+const SHELL = ["./", "index.html", "lib.js", "app.js", "config.js", "manifest.webmanifest", "icons/app-icon.svg", "icons/mark-gradient.svg", "privacy.html", "icons/icon-192.png", "icons/icon-apple-180.png", "data/world-50m.json", "vendor/topojson-client.min.js", "icons/icon-512.png", "icons/icon-maskable-512.png", "fonts/Outfit-latin-variable.woff2", "fonts/OFL.txt"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.clients.matchAll({type: "window"})).then(cs => cs.forEach(c => c.postMessage({type: "update-ready"})))); });
 // The app asks for the swap when you tap Refresh; until then the old version keeps running
 self.addEventListener("message", e => { if (e.data && e.data.type === "skip-waiting") self.skipWaiting(); });

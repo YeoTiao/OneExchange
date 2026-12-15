@@ -110,3 +110,19 @@ test("bills can be split unevenly", async () => {
   await assertFails(setDoc(doc(as(MEM), "shared/t1/expenses/u2"), exp({ shares: "Glenn" })));
   await assertFails(setDoc(doc(as(MEM), "shared/t1/expenses/u3"), exp({ splitMode: "random" })));
 });
+
+test("an account can delete its own data, nobody else's", async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), `users/${MEM}`), { name: "Ana" }); await setDoc(doc(c.firestore(), `users/${MEM}/trips/a`), { name: "x" }); });
+  await assertFails(deleteDoc(doc(as(OUT), `users/${MEM}/trips/a`)));
+  await assertFails(deleteDoc(doc(as(OUT), `users/${MEM}`)));
+  await assertSucceeds(deleteDoc(doc(as(MEM), `users/${MEM}/trips/a`)));
+  await assertSucceeds(deleteDoc(doc(as(MEM), `users/${MEM}`)));
+});
+test("deleting an account removes your route and busy dates, then you can leave the trip", async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), `shared/t1/routes/${MEM}`), { name: "Ana", stops: [], at: 1 }); await setDoc(doc(c.firestore(), `shared/t1/busy/${MEM}`), { name: "Ana", ranges: [], at: 1 }); });
+  await assertFails(deleteDoc(doc(as(OUT), `shared/t1/routes/${MEM}`)));
+  await assertSucceeds(deleteDoc(doc(as(MEM), `shared/t1/routes/${MEM}`)));
+  await assertSucceeds(deleteDoc(doc(as(MEM), `shared/t1/busy/${MEM}`)));
+  await assertSucceeds(deleteDoc(doc(as(MEM), "shared/t1/expenses/e1")));
+  await assertSucceeds(updateDoc(doc(as(MEM), "shared/t1"), { memberUids: arrayRemove(MEM) }));
+});
