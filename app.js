@@ -14,7 +14,11 @@ const itile = (kind, label) => { const [ic, c] = ITILE[kind] || ["pin","sand"]; 
 const fab = (act, label, data, icon) => `<button class="fab" data-act="${esc(act)}"${Object.entries(data||{}).map(([k,v])=>` data-${k}="${esc(v)}"`).join("")} aria-label="${esc(label)}">${svg(icon||"plus")}</button>`;
 function fabFor(){
   if (ui.tab==="money" || ui.tab==="home") return fab("qlog", "Log an expense");
-  if (ui.tab==="travel" && ui.travelSeg==="trips" && !ui.openTrip && !ui.openStay) return fab("add", "Plan a trip", {sec:"trips"});
+  if (ui.tab==="travel" && ui.travelSeg==="trips" && !ui.openStay){
+    if (!ui.openTrip) return fab("add", "Plan a trip", {sec:"trips"});
+    return S.trips.some(x=>x.id===ui.openTrip) ? fab("tripAdd", "Add to this trip", {trip:ui.openTrip}) : "";
+  }
+  if (ui.tab==="travel" && ui.travelSeg==="friends" && SH.open && shTrip(SH.open)) return fab("tripAdd", "Add to this trip", {shared:SH.open});
   return "";
 }
 
@@ -463,6 +467,9 @@ function drawSheet(){
   if (!sheet){ root.innerHTML = ""; return; }
   if (sheet.sec === "settings") return renderSettingsSheet(root);
   if (sheet.sec === "paste") return renderPasteSheet(root);
+  if (sheet.sec === "pasteBooking") return renderPasteBooking(root);
+  if (sheet.sec === "tripAdd") return renderTripAdd(root);
+  if (sheet.sec === "tripMenu") return renderTripMenu(root);
   if (sheet.sec === "outline") return renderOutlineSheet(root);
   if (sheet.sec === "icsImport") return renderIcsSheet(root);
   if (sheet.sec === "packPaste") return renderPackPaste(root);
@@ -552,10 +559,11 @@ function drawSheet(){
     if (sheet.sec==='recurring') out.day = Number(String(out.next).slice(8,10));
     if (sheet.sec==='journal' && !out.tripId){ const tr = S.trips.find(t=>t.start<=out.date && out.date<=t.end); if (tr) out.tripId = tr.id; }
     let packFrom = null, fromTripPage = false; if (sheet.sec==="packlists" && !rec){ packFrom = out.from || ""; delete out.from; fromTripPage = !!(sheet.preset && sheet.preset.tripId); }
+    const packTrip = sheet.preset && sheet.preset.tripId;
     if (sheet.sec==="classes"){ if (out.date) out.day = String(dowIdx(out.date)); else delete out.date; }
     const list = S[sheet.sec]; const i = list.findIndex(x=>x.id===out.id);
     if (i>=0) list[i] = out; else list.push(out);
-    if (packFrom!==null){ packFill(out.id, packFrom); closeSheet(); save("packlists","packing"); pulse(out.id); toast("List created"); if (!fromTripPage){ ui.tab = "more"; ui.more = "packing"; ui.packList = out.id; render(); } return; }
+    if (packFrom!==null){ packFill(out.id, packFrom); closeSheet(); save("packlists","packing"); pulse(out.id); toast("List created"); if (!fromTripPage){ ui.tab = "more"; ui.more = "packing"; ui.packList = out.id; render(); } else if (ui.openTrip===packTrip){ ui.tripSeg = "pack"; render(); } return; }
     if (sheet.sec==="modules"){ const old = rec ? modKey(rec) : null; S.classes.forEach(c=>{ if (old && modKey(c)===old){ c.code = out.code; c.name = out.name; if (out.prof) c.prof = out.prof; if (out.ects!=="" && out.ects!=null) c.ects = out.ects; } }); S.deadlines.forEach(d=>{ if (old && rec.code && d.course===rec.code) d.course = out.code; else if (old && !rec.code && d.course && d.course.toLowerCase()===String(rec.name).toLowerCase()) d.course = out.code||out.name; }); if (ui.mod===old) ui.mod = modKey(out); closeSheet(); save("modules","classes","deadlines"); toast(rec?"Saved":"Added"); return; }
     if (sheet.sec==="trips" && !sheet.clashOk){ const c = examClash(out.start, out.end); if (c){ sheet.clashOk = true; document.getElementById("formErr").textContent = `${c.title} is on ${fmtDW(c.due)}\nTap Save again to keep these dates`; return; } }
     let more = [];
@@ -1475,31 +1483,24 @@ function viewTravel(){
   if (seg==="trips") body = ui.openStay ? stayView(ui.openStay) : ui.openTrip ? tripDetail(ui.openTrip) : tripList();
   if (seg==="friends") body = friendsView();
   if (seg==="world") body = viewWorld();
-  return topBar("Travel") + examplesBanner() + segH + body;
+  // inside a trip the trip has its own header, so no Travel title or Trips/Map switch
+  const inside = (ui.travelSeg==="trips" && ui.openTrip && !ui.openStay) || (ui.travelSeg==="friends" && SH.open && SH.status==="ready" && shTrip(SH.open));
+  return (inside ? "" : topBar("Travel") + examplesBanner() + segH) + body;
 }
 const flightLine = f => `${esc(f.from)} → ${esc(f.to)}`;
-function flightRow(f){
-  const tag = f.status==="booked" ? "" : f.status==="watching" ? ' <span class="tag stamp">Watching price</span>' : ' <span class="tag">Idea</span>';
-  return `<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}">${itile("Flight")}<div class="main"><div class="t mono">${flightLine(f)}${tag}</div><div class="s">${esc([fmtD(f.dep)+" "+fmtTime(f.dep), [f.airline,f.num].filter(Boolean).join(" "), f.ref].filter(Boolean).join(", "))}</div></div><div class="r small num muted">${f.price?money(f.price,f.cur,0):""}</div></button>`;
-}
-function stayRow(s){
-  const n = daysBetween(s.checkin,s.checkout), t = today(), now = s.checkin<=t && s.checkout>t;
-  return `<button class="item" data-act="stay" data-id="${esc(s.id)}">${itile("Stay")}<div class="main"><div class="t">${esc(s.name)}${now?' <span class="tag good">Staying now</span>':""}${s.status==="idea"?' <span class="tag">Shortlisted</span>':""}</div><div class="s">${esc([s.kind, fmtD(s.checkin)+" – "+fmtD(s.checkout), n+" night"+(n===1?"":"s")].filter(Boolean).join(", "))}</div></div><div class="r num small">${s.price?money(s.price,s.cur,0):""}${s.price?`<div>${s.paid?'<span class="tag good">Paid</span>':'<span class="tag bad">To pay</span>'}</div>`:""}</div></button>`;
-}
-// Route as small text with the way you travel each leg
-function routeHtml(tr){
-  const own = tripLegs(tr).filter(l=>l.p.src==="stop");
-  return (own.length ? own : tripLegs(tr)).map(({p},i)=>(i ? `<span class="leg-mode">${tIcon(p.transport)||"→"}</span>` : "") + `<span>${esc(placeName(p))}</span>`).join("");
-}
-function nowCard(){
-  const t = today(), tr = S.trips.find(x=>x.start<=t && t<=x.end); if (!tr) return "";
-  const w = whereOn(t), plans = S.plans.filter(p=>p.tripId===tr.id && p.date===t).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
-  const night = S.stays.find(s=>s.checkin<=t && s.checkout>t), next = tripLegs(tr).find(l=>l.prev && l.arrive>t);
-  return `<button class="card stack now-card" data-act="trip" data-id="${esc(tr.id)}"><div class="row between"><h3>${esc(placeName(w)||tr.name)}</h3><span class="tag good">Now</span></div>
-    ${plans.length?`<div class="small">${plans.map(p=>`${esc(p.time||"")} ${esc(p.title)}`.trim()).map(x=>`<div>${x}</div>`).join("")}</div>`:""}
-    <div class="small muted">${night?`Sleeping at ${esc(night.name)}`:t<tr.end?"Nowhere booked for tonight":"Last day of the trip"}</div>
-    ${next?`<div class="small row" style="gap:6px">${tIcon(next.p.transport)}${esc(placeName(next.p))} ${esc(rel(next.arrive))}</div>`:""}</button>`;
-}
+const tile = (ic, c, label) => `<span class="itile ${c}" role="img" aria-label="${esc(label)}">${svg(ic)}</span>`;
+// "Wed 23 to Fri 25 Dec"; the short form drops the weekdays
+const fdb = (s, o) => parseD(s).toLocaleDateString("en-GB", o);
+const rangeText = (a, b, short) => {
+  if (!a) return ""; const D = {day:"numeric", month:"short"}, W = {weekday:"short", day:"numeric", month:"short"};
+  if (!b || b===a) return fdb(a, short ? D : W);
+  const wd = s => fdb(s, short ? {day:"numeric"} : {weekday:"short", day:"numeric"}), full = s => fdb(s, short ? D : W);
+  return a.slice(0,7)===b.slice(0,7) ? `${wd(a)} to ${full(b)}` : `${full(a)} to ${full(b)}`;
+};
+const tripRow = (name, a, b, extra, act) => {
+  const t = today(), live = a<=t && b>=t, past = b<t;
+  return `<button class="up-row" ${act}>${tile("plane", live?"teal":past?"sand":"blue", live?"Trip now":past?"Past trip":"Upcoming trip")}<span class="up-t">${esc(name)}<span class="up-s">${esc([rangeText(a,b,true), extra].filter(Boolean).join(", "))}</span></span><span class="up-r num">${live?"Now":past?"":esc(rel(a))}</span></button>`;
+};
 function tripList(){
   const t = today(); const trips = S.trips.slice().sort((a,b)=>a.start.localeCompare(b.start));
   const shared = SH.status==="ready" ? SH.trips.filter(g=>groupKind(g)==="trip" && !mirrorOf(g.id)) : [];
@@ -1507,76 +1508,86 @@ function tripList(){
   all.sort((a,b)=>a.d.localeCompare(b.d));
   const row = ({tr, g}) => {
     if (g){ const others = (g.members||[]).filter(m=>!sameName(m, myName()));
-      return `<button class="item" data-act="mShared" data-id="${esc(g.id)}"><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${esc([g.dest, g.start?fmtD(g.start)+" – "+fmtD(g.end):"", others.length?"With "+others.join(", "):""].filter(Boolean).join(", "))}</div></div></button>`; }
-    const spent = S.expenses.filter(e=>e.tripId===tr.id).reduce((s,e)=>s+myShare(e),0), live = tr.start<=t && tr.end>=t, n = daysBetween(tr.start,tr.end)+1;
+      return tripRow(g.name, g.start||"9999", g.end||g.start||"9999", others.length ? "with "+others.join(", ") : "", `data-act="mShared" data-id="${esc(g.id)}"`); }
     const sg = sharedOf(tr), others = sg ? (sg.members||[]).filter(m=>!sameName(m, myName())) : [];
-    return `<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}${live?' <span class="tag good">Now</span>':""}</div><div class="s route-s">${routeHtml(tr)}</div><div class="s">${esc([fmtD(tr.start)+" – "+fmtD(tr.end), n+" day"+(n===1?"":"s"), others.length?"With "+others.join(", "):sg?"Shared":""].filter(Boolean).join(", "))}</div></div><div class="r small muted num">${spent?money(spent,null,0):""}${tr.budget?`<div>of ${money(tr.budget,null,0)}</div>`:""}</div></button>`; };
+    return tripRow(tr.name, tr.start, tr.end, others.length ? "with "+others.join(", ") : "", `data-act="trip" data-id="${esc(tr.id)}"`); };
   const up = all.filter(x=>x.e>=t), past = all.filter(x=>x.e<t).reverse();
-  return `<div class="row" style="gap:8px"><button class="btn primary" data-act="add" data-sec="trips" style="flex:1">Plan a trip</button>${SH.status==="ready"?`<button class="btn" data-act="add" data-sec="sharedTrips" style="flex:1">Trip with friends</button>`:""}</div>
+  return `${SH.status==="ready"?`<button class="btn" data-act="add" data-sec="sharedTrips">Trip with friends</button>`:""}
     ${shared.length && !myName()?`<div class="banner"><span>Add the name your friends know you by</span><button class="btn sm" data-act="settings">Set my name</button></div>`:""}
-    ${nowCard()}
-    <section class="stack"><h2>Upcoming</h2>${up.length?`<div class="list">${up.map(row).join("")}</div>`:`<div class="empty">No trips planned yet</div>`}</section>
-    ${past.length?`<section class="stack"><h2>Past trips</h2><div class="list">${past.map(row).join("")}</div></section>`:""}`;
+    <section class="stack"><h2>Upcoming</h2>${up.length?`<div class="stack up-list">${up.map(row).join("")}</div>`:`<div class="empty">No trips yet, tap + to plan one</div>`}</section>
+    ${past.length?`<section class="stack"><h2>Past</h2><div class="stack up-list">${past.map(row).join("")}</div></section>`:""}`;
+}
+// Round back button, trip name, round "..." button
+function tripTop(name, back, menu){
+  return `<header class="top trip-top${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" data-act="${back}" data-id="" aria-label="Back to trips">${svg("back")}</button><h1>${esc(name)}</h1>${menu?`<button class="rbtn" data-act="tripMenu" aria-label="Trip options">${svg("more")}</button>`:`<span class="rbtn-gap"></span>`}</header>`;
+}
+// The big countdown: days to go, which day you're on, or how long ago it was
+function tripHero(tr, extra){
+  const t = today(), total = daysBetween(tr.start, tr.end)+1; let num, cls = "";
+  if (t<tr.start){ const n = daysBetween(t, tr.start); num = n+(n===1?" day":" days"); }
+  else if (t<=tr.end){ num = `Day ${daysBetween(tr.start, t)+1}<small> of ${total}</small>`; }
+  else { const n = daysBetween(tr.end, t); num = n+(n===1?" day":" days")+" ago"; cls = " past"; }
+  if (!cls && num.replace(/<[^>]+>/g,"").length>6) cls = " long";
+  return `<section class="trip-hero" data-vt="detail"><div class="hero-num${cls}">${num}</div><div class="trip-dates">${esc(rangeText(tr.start, tr.end))}</div>${extra||""}</section>`;
+}
+// One row of the plan: time, icon tile, title and one muted line
+const tlRow = o => `<button class="item tl-row" ${o.act}><span class="time">${esc(o.time||"")}</span>${o.tile}<div class="main"><div class="t">${esc(o.t)}</div>${o.s?`<div class="s">${esc(o.s)}</div>`:""}</div></button>`;
+// All rows in one card, grouped by day; "in <city>" shows where a multi-city trip changes city
+function tlCard(items, empty, cityOf, multi, wxOf){
+  if (!items.length) return `<div class="card tl-empty">${esc(empty)}</div>`;
+  const days = [...new Set(items.map(x=>x.d))].sort(); let last = "";
+  return `<div class="card tlcard">${days.map(d=>{
+    const city = cityOf ? cityOf(d) : "", show = multi && city && city!==last; if (city) last = city;
+    const wx = wxOf ? wxOf(d) : "";
+    return `<div class="tl-day"><span>${esc(fdb(d,{weekday:"short",day:"numeric"}))}${show?` <span class="tl-city">in ${esc(city)}</span>`:""}</span>${wx?`<span class="tl-wx">${esc(wx)}</span>`:""}</div>`+
+      items.filter(x=>x.d===d).sort((a,b)=>a.k.localeCompare(b.k)).map(x=>x.h).join(""); }).join("")}</div>`;
 }
 function tripDetail(id){
   const tr = S.trips.find(x=>x.id===id);
   if (!tr && String(id).startsWith("sh-")){ const g0 = shTrip(String(id).slice(3));
     if (g0 && groupKind(g0)!=="trip"){ ui.openTrip = null; ui.travelSeg = "friends"; SH.open = g0.id; return friendsView(); }
-    if (SH.waitUntil > Date.now()) return `<div class="empty">Opening the trip…</div>`; }
+    if (SH.waitUntil > Date.now()) return tripTop("Trip", "trip", false) + `<div class="empty">Opening the trip…</div>`; }
   if (!tr){ ui.openTrip=null; return tripList(); }
+  ensurePackLists();
   const g = sharedOf(tr); if (g) SH.open = g.id;
-  const days = []; for (let d = tr.start; d <= tr.end; d = addDays(d,1)) days.push(d);
   const plans = S.plans.filter(p=>p.tripId===id);
   const fl = S.flights.filter(f=>f.dep.slice(0,10)>=tr.start && f.dep.slice(0,10)<=tr.end).sort((a,b)=>a.dep.localeCompare(b.dep));
-  const st = S.stays.filter(s=>s.checkin<=tr.end && s.checkout>=tr.start).sort((a,b)=>a.checkin.localeCompare(b.checkin));
-  const spent = S.expenses.filter(e=>e.tripId===id).reduce((s,e)=>s+myShare(e),0);
+  const st = S.stays.filter(s=>s.kind!=="Student housing" && s.checkin<=tr.end && s.checkout>=tr.start).sort((a,b)=>a.checkin.localeCompare(b.checkin));
   const costs = fl.reduce((s,f)=>s+toHome(f.price,f.cur),0) + st.reduce((s,x)=>s+stayCost(x,tr),0);
-  const legs = tripLegs(tr), stops = tripStops(tr);
-  const cityOn = d => { const s = stops.filter(x=>(x.date||tr.start)<=d).pop(); return s ? placeName(s) : ""; };
+  const legs = tripLegs(tr), stops = tripStops(tr), stopLegs = legs.filter(l=>l.p.src==="stop");
+  const stopOn = d => stops.filter(x=>(x.date||tr.start)<=d).pop();
+  const cityOn = d => { const s = stopOn(d); return s ? placeName(s) : ""; };
+  const multi = new Set(stops.map(placeName).filter(Boolean)).size>1;
   const byText = k => k==="walk" ? "on foot" : k==="car" ? "by car" : k==="ferry" ? "by boat" : k==="cycle" ? "by bike" : k==="hike" ? "hiking" : k ? "by "+tName(k).toLowerCase() : "";
-  const stopLegs = legs.filter(l=>l.p.src==="stop");
-  const routeH = stopLegs.map(l=>{ const p = l.p, n = daysBetween(l.arrive, l.leave), name = placeName(p)||"Somewhere";
-    const sub = [`${fmtD(l.arrive)} – ${fmtD(l.leave)}`, `${n} night${n===1?"":"s"}`, byText(p.transport)].filter(Boolean).join(", ");
-    return `<div class="item stop-row"><button type="button" class="plain stop-main" data-act="edit" data-sec="stops" data-id="${esc(p.id)}"><span class="flag">${flag(p.cc)||svg("pin")}</span><div class="main"><div class="t">${esc(name)}${p.city&&p.cc?` <span class="muted small">${esc(ccName(p.cc))}</span>`:""}</div><div class="s">${esc(sub)}</div></div></button>${stopLegs.length>1?`<button type="button" class="grip" data-grip="${esc(p.id)}" aria-label="Move ${esc(name)}. Drag, or use the up and down arrow keys">${svg("grip")}</button>`:""}</div>`; }).join("") || `<div class="item static small muted">Add the places you'll visit</div>`;
-  const lastDate = stops.length ? (stops[stops.length-1].date||tr.start) : tr.start;
-  const dayH = days.map((d,i)=>{
-    const items = [];
-    legs.filter(l=>l.prev && l.arrive===d && !fl.some(f=>f.dep.slice(0,10)===d)).forEach(l=>items.push({k:"00", h:`<div class="item static small muted leg-day">${tIcon(l.p.transport)||svg("next","sm")}<span>To ${esc(placeName(l.p))}${l.p.transport?" by "+esc(tName(l.p.transport).toLowerCase()):""}</span></div>`}));
-    fl.filter(f=>f.dep.slice(0,10)===d).forEach(f=>items.push({k:fmtTime(f.dep),h:`<button class="item" data-act="edit" data-sec="flights" data-id="${esc(f.id)}"><span class="time">${fmtTime(f.dep)}</span><div class="main"><div class="t mono row" style="gap:8px">${svg("plane","sm")}${esc(f.from)} → ${esc(f.to)}</div><div class="s">${esc([f.airline,f.num].filter(Boolean).join(" "))}</div></div></button>`}));
-    st.filter(s=>s.checkin===d).forEach(s=>items.push({k:"14:00",h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}"><span class="time">in</span><div class="main"><div class="t">Check in: ${esc(s.name)}</div><div class="s">${esc(s.address||"")}</div></div></button>`}));
-    if (g) (SH.plans[g.id]||[]).filter(p=>p.date===d).forEach(p=>items.push({k:p.time||"99", h:`<button class="item" data-act="shEdit" data-sec="sharedPlans" data-id="${esc(p.id)}"><span class="time">${esc(p.time||"–")}</span><div class="main"><div class="t">${esc(p.title)}</div><div class="s">${esc([p.place,p.note,p.by&&!sameName(p.by,myName())?"from "+p.by:""].filter(Boolean).join(", "))}</div></div></button>`}));
-    S.journal.filter(j=>j.date===d && (j.tripId===id || !j.tripId)).forEach(j=>items.push({k:"98", h:`<button class="item" data-act="edit" data-sec="journal" data-id="${esc(j.id)}"><span class="time">${svg("book","sm")}</span><div class="main"><div class="t">${esc(j.title)}</div><div class="s">${esc(String(j.text||"").slice(0,90))}</div></div></button>`}));
-    plans.filter(p=>p.date===d).forEach(p=>items.push({k:p.time||"99",h:`<button class="item" data-act="edit" data-sec="plans" data-id="${esc(p.id)}"><span class="time">${esc(p.time||"–")}</span><div class="main"><div class="t">${esc(p.title)}</div><div class="s">${esc([p.place,p.note].filter(Boolean).join(", "))}</div></div></button>`}));
-    st.filter(s=>s.checkout===d && s.checkin!==d).forEach(s=>items.push({k:"10:00",h:`<button class="item" data-act="edit" data-sec="stays" data-id="${esc(s.id)}"><span class="time">out</span><div class="main"><div class="t">Check out: ${esc(s.name)}</div></div></button>`}));
-    items.sort((a,b)=>a.k.localeCompare(b.k));
-    const night = st.find(s=>s.checkin<=d && s.checkout>d), city = cityOn(d), wx = weatherOn(stops.filter(x=>(x.date||tr.start)<=d).pop(), d);
-    return `<div class="daygroup row between"><span>Day ${i+1}: ${fmtDW(d)}${city?" in "+esc(city):""}${wx?` <span class="muted">${esc(wx)}</span>`:""}</span><button class="btn ghost sm" data-act="add" data-sec="${g?"sharedPlans":"plans"}"${g?"":` data-trip="${esc(id)}"`} data-date="${esc(d)}">Add</button></div>${items.map(x=>x.h).join("")||`<div class="item static small muted">Free day</div>`}${night?`<div class="night">${svg("bed","sm")}Sleeping at ${esc(night.name)}</div>`:d<tr.end?`<div class="night none">${svg("bed","sm")}Nowhere booked for tonight</div>`:""}`;
-  }).join("");
-  const seg = ui.tripSeg||"plan";
-  const tabs = [["plan","Plan"],["places","Places"],["pack","Pack"],["money","Money"]];
+  const items = [], add = (d, k, h) => items.push({d, k, h});
+  const edit = (sec, rid) => `data-act="edit" data-sec="${sec}" data-id="${esc(rid)}"`;
+  stopLegs.forEach(l=>{ const p = l.p, n = daysBetween(l.arrive, l.leave), tp = TRANSPORT.find(x=>x[0]===p.transport);
+    add(l.arrive, "00", tlRow({act:edit("stops",p.id), tile:tile(tp?tp[1]:"pin","teal",tp?tp[2]:"Stop"), t:placeName(p)||"Somewhere", s:[`${n} night${n===1?"":"s"}`, byText(p.transport)].filter(Boolean).join(", ")})); });
+  fl.forEach(f=>add(f.dep.slice(0,10), fmtTime(f.dep)||"00:30", tlRow({act:edit("flights",f.id), time:fmtTime(f.dep), tile:tile("plane","blue","Flight"), t:`${f.from} to ${f.to}`, s:[f.airline,f.num].filter(Boolean).join(" ")})));
+  st.forEach(s=>{ const n = daysBetween(s.checkin, s.checkout);
+    add(s.checkin, "14:00", tlRow({act:edit("stays",s.id), tile:tile("bed","sand","Stay"), t:s.name, s:[s.status==="idea"?"Shortlisted":"", `${n} night${n===1?"":"s"}`, s.price?(s.paid?"paid":"to pay"):""].filter(Boolean).join(", ")}));
+    if (s.checkout!==s.checkin) add(s.checkout, "10:00", tlRow({act:edit("stays",s.id), tile:tile("bed","sand","Stay"), t:s.name, s:"Check out"})); });
+  if (g) (SH.plans[g.id]||[]).forEach(p=>add(p.date, p.time||"99", tlRow({act:`data-act="shEdit" data-sec="sharedPlans" data-id="${esc(p.id)}"`, time:p.time, tile:tile("pin","teal","Plan"), t:p.title, s:[p.place,p.note,p.by&&!sameName(p.by,myName())?"from "+p.by:""].filter(Boolean).join(", ")})));
+  S.journal.filter(j=>j.date>=tr.start && j.date<=tr.end && (j.tripId===id || !j.tripId)).forEach(j=>add(j.date, "98", tlRow({act:edit("journal",j.id), tile:tile("book","rose","Journal"), t:j.title, s:String(j.text||"").slice(0,90)})));
+  plans.forEach(p=>{ const pl = p.placeId && S.places.find(x=>x.id===p.placeId), eat = pl && ["Food","Café","Nightlife"].includes(pl.kind);
+    add(p.date, p.time||"99", tlRow({act:edit("plans",p.id), time:p.time, tile:tile(eat?"food":"pin", eat?"rose":"teal", eat?"Food":"Place"), t:p.title, s:[p.place,p.note].filter(Boolean).join(", ")})); });
+  const seg = ["plan","places","pack","money"].includes(ui.tripSeg) ? ui.tripSeg : "plan";
   if (ui.tripSeg==="ideas") ui.tripSeg = "plan";
-  const segH = `<div class="seg" role="group" aria-label="Trip view">${tabs.map(([k,l])=>`<button data-act="tripSeg" data-k="${esc(k)}" aria-pressed="${esc(seg===k)}">${l}</button>`).join("")}</div>`;
-  const unsched = S.places.filter(p=>p.tripId===id && !p.visited && !plans.some(x=>x.placeId===p.id)).length;
-  const routeS = `<section class="stack"><div class="sect-head"><h2>Route</h2><button class="btn ghost sm" data-act="add" data-sec="stops" data-trip="${esc(id)}" data-date="${esc(lastDate<tr.end?addDays(lastDate,1):tr.end)}">Add stop</button></div><div class="list route" data-trip="${esc(id)}">${routeH}</div></section>`;
-  const bookS = `<section class="stack"><div class="sect-head"><h2>Bookings</h2><span class="row" style="gap:4px"><button class="btn ghost sm" data-act="paste">Paste</button><button class="btn ghost sm" data-act="add" data-sec="flights" data-date="${esc(tr.start)}">Add flight</button><button class="btn ghost sm" data-act="add" data-sec="stays" data-date="${esc(tr.start)}" data-end="${esc(tr.end)}">Add stay</button></span></div>${pasteCard()}${fl.length||st.length?`<div class="list">${fl.map(flightRow).join("")}${st.map(stayRow).join("")}</div>`:`<div class="empty">No flights or stays booked for these dates</div>`}</section>`;
+  const segH = `<div class="seg" role="group" aria-label="Trip view">${[["plan","Plan"],["places","Places"],["money","Money"]].map(([k,l])=>`<button data-act="tripSeg" data-k="${esc(k)}" aria-pressed="${esc(seg===k)}">${l}</button>`).join("")}</div>`;
+  const lists = S.packlists.filter(l=>l.tripId===id), pk = lists.reduce((a,l)=>{ const c = packCount(l.id); return {n:a.n+c.n, d:a.d+c.d}; }, {n:0, d:0});
   const freeS = g && tr.end>=today() && (g.memberUids||[]).length>1 ? `<section class="stack"><h2>Who's free</h2>${whoFreeHtml(g.id, tr.start, tr.end)}</section>` : "";
   let body;
   if (seg==="money") body = g ? shMoney(g.id) : tripMoney(id);
   else if (seg==="places") body = tripPlaces(id);
   else if (seg==="pack") body = tripPack(tr);
-  else body = routeS + (g ? othersRoutes(g, tr) + freeS : "") + bookS + entryHtml(tr) + (unsched?`<button class="btn sm" data-act="tripSeg" data-k="places" style="align-self:flex-start">${unsched} saved place${unsched>1?"s":""} not in a day yet</button>`:"") +
-    `<section class="stack"><h2>Day by day</h2><div class="list tl">${dayH}</div></section>`;
+  else body = tlCard(items, "Nothing planned yet, tap + to add a flight, stay or place", cityOn, multi, d=>weatherOn(stopOn(d), d)) + (g ? othersRoutes(g, tr) + freeS : "") + entryHtml(tr);
   const me = myName(), members = g ? g.members||[] : [];
-  const shareH = g ? `<div class="row">${members.map(m=>`<span class="tag${me&&sameName(m,me)?" accent":""}">${esc(m)}</span>`).join("")}</div>
-      <div class="row" style="gap:8px"><button class="btn sm primary" data-act="invite">Invite friends</button>${amOwner(g)?`<button class="btn ghost sm" data-act="stopInvites">${ui.stopArm===g.id?"Tap again to turn off invite links":"Turn off invite links"}</button>`:`<button class="btn ghost sm" data-act="shEdit" data-sec="sharedTrips" data-id="${esc(g.id)}">Leave</button>`}</div>`
-    : SH.status==="ready" ? `<div><button class="btn sm" data-act="shareTrip" data-id="${esc(id)}">Share with friends</button></div>` : "";
   const whoami = g && !(me && members.some(m=>sameName(m,me))) ? `<div class="banner"><span>Which one is you?</span><span class="row">${members.map(m=>`<button class="chip" data-act="iam" data-n="${esc(m)}">${esc(m)}</button>`).join("")}<button class="chip" data-act="addMe">I'm not listed</button></span></div>` : "";
-  return `<div class="row between"><button class="btn ghost sm" data-act="trip" data-id="">‹ All trips</button><button class="btn sm" data-act="edit" data-sec="trips" data-id="${esc(id)}">Edit trip</button></div>
-    <div class="card stack" data-vt="detail"><div><h2 style="font-size:1.375rem">${esc(tr.name)}</h2><div class="route-s">${routeHtml(tr)}</div><div class="muted small">${fmtDW(tr.start)} – ${fmtDW(tr.end)}</div></div>
-    <div class="grid2"><div><div class="label">Booked</div><div class="num" style="font-weight:500">${money(costs,null,0)}</div></div><div><div class="label">Spent</div><div class="num" style="font-weight:500">${money(spent,null,0)}${tr.budget?` <span class="muted small">of ${money(tr.budget,null,0)}</span>`:""}</div></div></div>
-    ${tr.note?`<div class="small">${esc(tr.note)}</div>`:""}
-    ${/^https:\/\/(www\.)?wanderlog\.com\//.test(tr.wanderlog||"")?`<a class="btn sm" href="${esc(tr.wanderlog)}" target="_blank" rel="noopener" style="align-self:flex-start">Open in Wanderlog ↗</a>`:""}${shareH}</div>
-    ${whoami}${segH}${body}`;
+  const tiles = `<div class="ttiles"><button class="ttile blue" data-act="tripSeg" data-k="money"><span>Booked</span><b class="num">${money(costs,null,0)}${tr.budget?` of ${Math.round(Number(tr.budget)).toLocaleString("en-GB")}`:""}</b></button>
+    ${lists.length ? `<button class="ttile sand" data-act="tripSeg" data-k="pack" aria-pressed="${esc(seg==="pack")}"><span>Packed</span><b class="num">${pk.d} of ${pk.n}</b></button>`
+      : `<button class="ttile sand" data-act="add" data-sec="packlists" data-trip="${esc(id)}"><span>Packed</span><b>Start a list</b></button>`}</div>`;
+  return tripTop(tr.name, "trip", true) + tripHero(tr, g ? `<div class="trip-with">${esc(members.join(", "))}</div>` : "") + tiles +
+    (tr.note ? `<div class="trip-note">${esc(tr.note)}</div>` : "") + whoami + segH + body;
 }
 
 /* ---------- school: modules, sessions, exams ----------
@@ -3032,6 +3043,8 @@ function friendsView(){
       <div class="muted">Invite links work for 14 days<br>The trip owner can turn them off at any time</div></div></details>`;
 }
 /* ---------- trip money: summary, balances, settlements, line items ---------- */
+const CAT_TILE = {Accommodation:["bed","sand"], Rent:["bed","sand"], Food:["food","rose"], Groceries:["cart","teal"], Transport:["bus","blue"], Travel:["plane","blue"], School:["book","sand"], Fun:["star","rose"], Shopping:["shop","sand"], "Phone & bills":["phone","teal"], Other:["wallet","sand"]};
+const catTile = c => { const [ic, col] = CAT_TILE[c] || CAT_TILE.Other; return tile(ic, col, c||"Other"); };
 const byRecent = (a,b) => (b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0);
 function catBars(by, cur){
   const rows = Object.entries(by).filter(([,v])=>v>0.005).sort((a,b)=>b[1]-a[1]); const max = rows.length ? rows[0][1] : 1;
@@ -3063,13 +3076,13 @@ function shMoney(id){
     ${mine.length?`<div class="subhead">You need to pay</div><div class="list">${mine.map(payRow).join("")}</div>`:""}
     ${theirs.length?`<div class="subhead">Paying you back</div><div class="list">${theirs.map(payRow).join("")}</div>`:""}
     ${rest.length?`<div class="subhead">${meN?"Between the others":"Fewest payments to settle up"}</div><div class="list">${rest.map(payRow).join("")}</div>`:""}
-    ${plan.length?"":`<div class="empty">Everyone is square.</div>`}
+    ${plan.length?"":`<div class="empty">Everyone is square</div>`}
     <details class="card"><summary style="cursor:pointer;font-weight:500">Everyone's balance</summary><div class="list" style="margin-top:8px">${Object.entries(bal).map(([n,v])=>`<div class="item static"><div class="main"><div class="t">${esc(n)}${meN===n?' <span class="tag accent">You</span>':""}</div></div><div class="r num" style="font-weight:500;color:${v>0.005?"var(--good)":v<-0.005?"var(--bad)":"var(--muted)"}">${Math.abs(v)<0.005?"square":(v>0?"gets back ":"owes ")+cash(Math.abs(v),cur)}</div></div>`).join("")}</div></details></section>`;
-  const settles = `<section class="stack"><h2>Settlements</h2>${tx.length?`<div class="list">${tx.map(e=>`<div class="item static"><span class="tag good">Paid</span><div class="main"><div class="t">${esc(e.from)} paid ${esc(e.to)}</div><div class="s">${fmtDW(e.date)}${e.by?", marked by "+esc(e.by):""}</div></div><div class="r num">${cash(e.tripAmt,cur)}</div><button class="btn ghost sm" data-act="shUndo" data-id="${esc(e.id)}">${ui.undoArm===e.id?"Tap to undo":"Undo"}</button></div>`).join("")}</div>`:`<div class="empty">No paybacks yet. Tap Mark paid above when someone pays.</div>`}</section>`;
-  const lines = `<section class="stack"><div class="sect-head"><h2>All expenses</h2><span class="small muted">Newest first</span></div><button class="btn primary" data-act="add" data-sec="sharedExp">Add shared expense</button>
+  const settles = `<section class="stack"><h2>Settlements</h2>${tx.length?`<div class="list">${tx.map(e=>`<div class="item static">${tile("check","teal","Paid")}<div class="main"><div class="t">${esc(e.from)} paid ${esc(e.to)}</div><div class="s">${fmtDW(e.date)}${e.by?", marked by "+esc(e.by):""}</div></div><div class="r num">${cash(e.tripAmt,cur)}</div><button class="btn ghost sm" data-act="shUndo" data-id="${esc(e.id)}">${ui.undoArm===e.id?"Tap to undo":"Undo"}</button></div>`).join("")}</div>`:`<div class="empty">No paybacks yet</div>`}</section>`;
+  const lines = `<section class="stack"><h2>All expenses</h2>
     ${exp.length?`<div class="list">${dayLines(exp, e=>{ const share = meN ? (shParts(e, members)[meN]||0) : 0;
-      return `<button class="item" data-act="shEdit" data-sec="sharedExp" data-id="${esc(e.id)}"><span class="dot" style="background:${CAT_COLORS[e.cat]||"var(--muted)"}"></span><div class="main"><div class="t">${esc(e.note||e.cat)}</div><div class="s">${esc(meN===e.paidBy?"You":e.paidBy)} paid, ${esc(splitLabel(e, members))}${share?", your share "+cash(share,cur):""}</div></div><div class="r num" style="font-weight:500">${cash(e.amount,e.cur)}${e.cur!==cur?`<div class="small muted">${cash(e.tripAmt,cur)}</div>`:""}</div></button>`; })}</div>`
-    :`<div class="empty">No shared expenses yet. Whoever pays adds it, and the app splits it.</div>`}</section>`;
+      return `<button class="item" data-act="shEdit" data-sec="sharedExp" data-id="${esc(e.id)}">${catTile(e.cat)}<div class="main"><div class="t">${esc(e.note||e.cat)}</div><div class="s">${esc(meN===e.paidBy?"You":e.paidBy)} paid, ${esc(splitLabel(e, members))}${share?", your share "+cash(share,cur):""}</div></div><div class="r num" style="font-weight:500">${cash(e.amount,e.cur)}${e.cur!==cur?`<div class="small muted">${cash(e.tripAmt,cur)}</div>`:""}</div></button>`; })}</div>`
+    :`<div class="empty">No shared expenses yet</div>`}</section>`;
   return summary + balances + settles + lines;
 }
 // Money for a personal trip: expenses tagged with the trip, split with friends by name.
@@ -3093,39 +3106,34 @@ function tripMoney(id){
     <section class="stack"><h2>Balances</h2>${rows.length?balHero(net):""}
       ${fromMe.length?`<div class="subhead">You need to pay</div><div class="list">${fromMe.map(bRow).join("")}</div>`:""}
       ${toMe.length?`<div class="subhead">Owed to you</div><div class="list">${toMe.map(bRow).join("")}</div>`:""}
-      ${rows.length?"":`<div class="empty">All square on this trip. Put friends' names in "Split with" on an expense and the app works out who owes who.</div>`}</section>
-    <section class="stack"><h2>Settlements</h2>${settles.length?`<div class="list">${settles.map(e=>`<div class="item static"><span class="tag good">Paid</span><div class="main"><div class="t">${e.delta>0?esc(e.person)+" paid you":"You paid "+esc(e.person)}</div><div class="s">${fmtDW(e.date)}</div></div><div class="r num">${money(e.amount,e.cur)}</div><button class="btn ghost sm" data-act="undoSettle" data-id="${esc(e.id)}">${ui.undoArm===e.id?"Tap to undo":"Undo"}</button></div>`).join("")}</div>`:`<div class="empty">No paybacks yet.</div>`}</section>
-    <section class="stack"><div class="sect-head"><h2>All expenses</h2><span class="small muted">Newest first</span></div>
-      <div class="row" style="gap:8px"><button class="btn primary" data-act="add" data-sec="expenses" data-trip="${esc(id)}" style="flex:1">Add expense</button><button class="btn" data-act="scan" data-trip="${esc(id)}" style="flex:1">${svg("camera")}Scan receipt</button></div>
+      ${rows.length?"":`<div class="empty">All square</div>`}</section>
+    ${settles.length?`<section class="stack"><h2>Settlements</h2><div class="list">${settles.map(e=>`<div class="item static">${tile("check","teal","Paid")}<div class="main"><div class="t">${e.delta>0?esc(e.person)+" paid you":"You paid "+esc(e.person)}</div><div class="s">${fmtDW(e.date)}</div></div><div class="r num">${money(e.amount,e.cur)}</div><button class="btn ghost sm" data-act="undoSettle" data-id="${esc(e.id)}">${ui.undoArm===e.id?"Tap to undo":"Undo"}</button></div>`).join("")}</div></section>`:""}
+    <section class="stack"><h2>All expenses</h2>
       ${items.length?`<div class="list">${dayLines(items, e=>{ const others = Object.keys(partsOf(e)).filter(n=>n!=="me");
         const sub = [e.cat, others.length?splitText(e):"", !isMe(e.paidBy)?`${e.paidBy} paid`:"", others.length?"your share "+money(myShare(e)):e.cur!==home?money(toHome(e.amount,e.cur)):""].filter(Boolean).join(", ");
-        return `<button class="item" data-act="edit" data-sec="expenses" data-id="${esc(e.id)}"><span class="dot" style="background:${CAT_COLORS[e.cat]||"var(--muted)"}"></span><div class="main"><div class="t">${esc(e.note||e.cat)}</div><div class="s">${esc(sub)}</div></div><div class="r num" style="font-weight:500">${money(e.amount,e.cur)}</div></button>`; })}</div>`
-      :`<div class="empty">Nothing spent on this trip yet. Expenses you tag with this trip show up here.</div>`}</section>`;
+        return `<button class="item" data-act="edit" data-sec="expenses" data-id="${esc(e.id)}">${catTile(e.cat)}<div class="main"><div class="t">${esc(e.note||e.cat)}</div><div class="s">${esc(sub)}</div></div><div class="r num" style="font-weight:500">${money(e.amount,e.cur)}</div></button>`; })}</div>`
+      :`<div class="empty">Nothing spent yet</div>`}</section>`;
 }
 
 /* ---------- trip places (and pasting a list from Wanderlog) ---------- */
 const PLACE_KINDS = [["Sight","sight"],["Food","food"],["Café","cafe"],["Nightlife","night"],["Shop","shop"],["Nature","nature"],["Museum","museum"],["Study spot","study"],["Campus","campus"],["Other","pin"]];
-const kindIc = k => svg((PLACE_KINDS.find(x=>x[0]===k)||PLACE_KINDS[PLACE_KINDS.length-1])[1]);
+const kindName = k => (PLACE_KINDS.find(x=>x[0]===k)||PLACE_KINDS[PLACE_KINDS.length-1])[1];
 const mapsQ = p => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.name,p.address||p.city].filter(Boolean).join(", "));
 function tripPlaces(id){
-  const tr = S.trips.find(x=>x.id===id), ps = S.places.filter(p=>p.tripId===id);
+  const ps = S.places.filter(p=>p.tripId===id);
   const sched = new Set(S.plans.filter(p=>p.tripId===id && p.placeId).map(p=>p.placeId));
-  const row = p => `<div class="item${p.visited?" done":""}" style="cursor:default"><span class="kind-ic">${kindIc(p.kind)}</span>
-    <button class="main plain" data-act="edit" data-sec="places" data-id="${esc(p.id)}"><div class="t">${esc(p.name)} ${p.visited?'<span class="tag good">Been</span>':sched.has(p.id)?'<span class="tag accent">In the plan</span>':""}</div><div class="s">${esc([p.kind,p.address,p.note].filter(Boolean).join(", "))}</div></button>
+  const row = p => `<div class="item${p.visited?" done":""}" style="cursor:default">${tile(kindName(p.kind), "teal", p.kind||"Place")}
+    <button class="main plain" data-act="edit" data-sec="places" data-id="${esc(p.id)}"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.visited?"Been":sched.has(p.id)?"In the plan":"", p.address, p.note].filter(Boolean).join(", "))}</div></button>
     <span class="row" style="gap:4px;flex-wrap:nowrap">${sched.has(p.id)||p.visited?"":`<button class="btn sm" data-act="schedPlace" data-id="${esc(p.id)}">Add to a day</button>`}<a class="btn ghost sm" href="${esc(/^https?:\/\//.test(p.link||"")?p.link:mapsQ(p))}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)} in maps">Map</a></span></div>`;
   const kinds = PLACE_KINDS.map(([k])=>k).filter(k=>ps.some(p=>(p.kind||"Other")===k));
-  return `<div class="row" style="gap:8px"><button class="btn primary" data-act="add" data-sec="places" data-trip="${esc(id)}" style="flex:1">Add a place</button><button class="btn" data-act="pastePlaces" data-trip="${esc(id)}" style="flex:1">Paste a list</button></div>
-    ${ps.length?kinds.map(k=>`<section class="stack"><h3 class="row" style="gap:8px">${kindIc(k)}${esc(k)}</h3><div class="list">${ps.filter(p=>(p.kind||"Other")===k).sort((a,b)=>(a.visited?1:0)-(b.visited?1:0)).map(row).join("")}</div></section>`).join("")
-      :`<div class="empty">Save the sights, restaurants and bars you want to hit in ${esc(tr.dest||"this trip")}, then drop them into a day.</div>`}
-    <details class="card"><summary style="cursor:pointer;font-weight:500">Bringing places over from Wanderlog</summary><div class="small stack" style="margin-top:8px">
-      <div>Wanderlog doesn't let other apps read your trips, so OneExchange can't pull them in by itself<br>The quickest way across: open your trip in Wanderlog, copy the place names (or Google Maps links) from your list, and tap <b>Paste a list</b> here<br>One place per line</div>
-      <div>Hotels go under Stays, so they show on your day plan and in the trip's costs</div></div></details>`;
+  return ps.length ? kinds.map(k=>`<section class="stack"><h3>${esc(k)}</h3><div class="list">${ps.filter(p=>(p.kind||"Other")===k).sort((a,b)=>(a.visited?1:0)-(b.visited?1:0)).map(row).join("")}</div></section>`).join("")
+    : `<div class="card tl-empty">No places saved yet, tap + to add one</div>`;
 }
 function renderPasteSheet(root){
   const tr = S.trips.find(x=>x.id===sheet.preset.tripId);
   root.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="pasteForm" role="dialog" aria-modal="true" aria-label="Paste places">
     <div class="row between"><h2>Paste places</h2><button type="button" class="btn ghost" data-act="close">Cancel</button></div>
-    <div class="small muted">One place per line, from Wanderlog, Google Maps, a group chat or anywhere<br>Links are kept with the place</div>
+    <div class="small muted">Copy place names from Wanderlog or Google Maps, one per line</div>
     <div class="fields"><div class="field full"><label for="pp_txt">Places</label><textarea id="pp_txt" rows="8" placeholder="Sagrada Família&#10;Bar Calders&#10;https://maps.app.goo.gl/…"></textarea></div>
     <div class="field"><label for="pp_kind">Type</label><select id="pp_kind">${PLACE_KINDS.map(([k,i])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("")}</select></div></div>
     <div id="formErr" class="small" style="color:var(--bad)"></div>
@@ -3153,22 +3161,19 @@ function parsePlaces(txt){
   return out;
 }
 function sharedDetail(id){
-  const tr = shTrip(id), cur = tr.cur||"EUR", me = myName(), members = tr.members||[];
+  const tr = shTrip(id), me = myName(), members = tr.members||[];
   const seg = SH.seg;
   const segH = `<div class="seg" role="group" aria-label="Shared trip view">${[["plan","Plan"],["money","Money"]].map(([k,l])=>`<button data-act="shSeg" data-k="${esc(k)}" aria-pressed="${esc((seg==="plan")===(k==="plan"))}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (seg==="plan"){
-    const days = []; if (tr.start && tr.end) for (let d=tr.start; d<=tr.end && days.length<60; d=addDays(d,1)) days.push(d);
-    const plans = SH.plans[id]||[];
-    body = `<div class="list tl">${days.map((d,i)=>{ const its = plans.filter(p=>p.date===d).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
-      return `<div class="daygroup row between"><span>Day ${i+1}, ${fmtDW(d)}</span><button class="btn ghost sm" data-act="add" data-sec="sharedPlans" data-date="${esc(d)}">Add</button></div>${its.map(p=>`<button class="item" data-act="shEdit" data-sec="sharedPlans" data-id="${esc(p.id)}"><span class="time">${esc(p.time||"–")}</span><div class="main"><div class="t">${esc(p.title)}</div><div class="s">${esc([p.place,p.note,p.by?"added by "+p.by:""].filter(Boolean).join(", "))}</div></div></button>`).join("")||`<div class="item static small muted">Nothing planned yet</div>`}`; }).join("")}</div>`;
+    const items = (SH.plans[id]||[]).map(p=>({d:p.date, k:p.time||"99", h:tlRow({act:`data-act="shEdit" data-sec="sharedPlans" data-id="${esc(p.id)}"`, time:p.time, tile:tile("pin","teal","Plan"), t:p.title, s:[p.place,p.note,p.by?"added by "+p.by:""].filter(Boolean).join(", ")})}));
+    body = tlCard(items, "Nothing planned yet, tap + to add something");
   }
   if (seg!=="plan") body = shMoney(id);
   const whoami = me && members.some(m=>sameName(m,me)) ? "" : `<div class="banner"><span>Which one is you?</span><span class="row">${members.map(m=>`<button class="chip" data-act="iam" data-n="${esc(m)}">${esc(m)}</button>`).join("")}<button class="chip" data-act="addMe">I'm not listed</button></span></div>`;
-  return `<div class="row between"><button class="btn ghost sm" data-act="shOpen" data-id="">‹ All trips</button><span class="row"><button class="btn sm primary" data-act="invite">Invite friends</button><button class="btn sm" data-act="shEdit" data-sec="sharedTrips" data-id="${esc(id)}">Edit</button></span></div>
-    <div class="card stack" data-vt="detail"><div><h2 style="font-size:1.375rem">${esc(tr.name)}</h2><div class="muted">${esc([tr.dest, fmtDW(tr.start)+" – "+fmtDW(tr.end)].filter(Boolean).join(", "))}</div></div>
-    <div class="row">${members.map(m=>`<span class="tag${me&&sameName(m,me)?" accent":""}">${esc(m)}</span>`).join("")}</div>
-    ${amOwner(tr)?`<div><button class="btn ghost sm" data-act="stopInvites" style="padding-inline:0">${ui.stopArm===id?"Tap again to turn off invite links":"Turn off invite links"}</button></div>`:""}</div>${whoami}${segH}${body}`;
+  const withH = `<div class="trip-with">${esc([tr.dest, members.join(", ")].filter(Boolean).join(", "))}</div>`;
+  const hero = tr.start && tr.end ? tripHero(tr, withH) : `<section class="trip-hero" data-vt="detail">${withH}</section>`;
+  return tripTop(tr.name, "shOpen", true) + hero + whoami + segH + body;
 }
 function shRef(sec, tid, id){
   if (sec==="sharedTrips") return db.collection("shared").doc(id);
@@ -3442,16 +3447,50 @@ function travelDayCard(){
     ${night?`<div class="stack" style="gap:4px"><div class="small muted">Tonight</div><div class="big">${esc(night.name)}</div>${night.address?`<div>${esc(night.address)}</div><a class="btn sm" href="${esc(mapsQ(night))}" target="_blank" rel="noopener" style="align-self:flex-start">Directions</a>`:""}</div>`:`<div class="small muted">Nowhere booked for tonight</div>`}</div>`;
 }
 // Paste a confirmation email; it opens the flight or stay form filled in, to check and save
-function pasteCard(){
-  if (!ui.paste) return "";
-  return `<div class="card stack"><label for="paste_txt"><h3>Paste a booking</h3></label><textarea id="paste_txt" rows="5" placeholder="Paste the confirmation email from Ryanair, Iberia, Booking.com, Airbnb…"></textarea>
-    <div class="row" style="gap:8px"><button class="btn primary sm" data-act="pasteGo">Fill in</button><button class="btn ghost sm" data-act="paste">Cancel</button></div></div>`;
+function renderPasteBooking(root){
+  root.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="pasteBook" role="dialog" aria-modal="true" aria-label="Paste a booking">
+    <div class="row between sheet-head"><button type="button" class="btn ghost" data-act="close">Cancel</button><h2>Paste a booking</h2><button class="btn primary sm" type="submit">Fill in</button></div>
+    <div class="field full"><label for="paste_txt">Confirmation email</label><textarea id="paste_txt" rows="7" placeholder="From Ryanair, Iberia, Booking.com, Airbnb…"></textarea></div></form></div>`;
+  setTimeout(()=>{ const el = document.getElementById("paste_txt"); if (el) el.focus(); }, 30);
+  root.querySelector("#pasteBook").addEventListener("submit", ev=>{ ev.preventDefault(); pasteGo(); });
+}
+// Small sheets for a trip: the "..." menu and the + choices
+const sheetShell = (label, inner) => `<div class="scrim" data-act="scrim"><div class="sheet pick-sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="row between sheet-head"><span class="sheet-gap"></span><h2>${esc(label)}</h2><button type="button" class="btn ghost" data-act="close">Close</button></div>${inner}</div></div>`;
+const clampDay = (d, a, b) => d<a ? a : d>b ? b : d;
+function renderTripAdd(root){
+  const p = sheet.preset, tr = p.tripId && S.trips.find(x=>x.id===p.tripId);
+  let picks;
+  if (tr){ const id = esc(tr.id), d0 = esc(clampDay(today(), tr.start, tr.end)), lastD = tripStops(tr).length ? (tripStops(tr).slice(-1)[0].date||tr.start) : tr.start;
+    picks = [["plane","blue","Flight",`data-act="add" data-sec="flights" data-date="${esc(tr.start)}"`], ["bed","sand","Stay",`data-act="add" data-sec="stays" data-date="${esc(tr.start)}" data-end="${esc(tr.end)}"`],
+      ["map","teal","City stop",`data-act="add" data-sec="stops" data-trip="${id}" data-date="${esc(lastD<tr.end?addDays(lastD,1):tr.end)}"`],
+      ["pin","teal","Activity",`data-act="add" data-sec="plans" data-trip="${id}" data-date="${d0}"`], ["star","sand","Place",`data-act="add" data-sec="places" data-trip="${id}"`], ["money","blue","Expense",`data-act="add" data-sec="expenses" data-trip="${id}"`],
+      ["camera","sand","Scan receipt",`data-act="scan" data-trip="${id}"`], ["file","blue","Paste a booking",`data-act="paste"`], ["file","rose","Paste places",`data-act="pastePlaces" data-trip="${id}"`],
+      ["pack","teal","Packing item",`data-act="tripPack" data-trip="${id}"`]];
+  } else { const g = shTrip(p.shared); if (!g) return closeSheet();
+    picks = [["pin","teal","Activity",`data-act="add" data-sec="sharedPlans" data-date="${esc(g.start ? clampDay(today(), g.start, g.end||g.start) : today())}"`], ["money","blue","Expense",`data-act="add" data-sec="sharedExp"`]]; }
+  root.innerHTML = sheetShell("Add to this trip", `<div class="pick-grid">${picks.map(([ic,c,l,a])=>`<button class="pick" ${a}><span class="itile big ${c}" aria-hidden="true">${svg(ic)}</span><span>${esc(l)}</span></button>`).join("")}</div>`);
+}
+function renderTripMenu(root){
+  const p = sheet.preset, tr = p.tripId && S.trips.find(x=>x.id===p.tripId), g = tr ? sharedOf(tr) : shTrip(p.shared);
+  if (!tr && !g) return closeSheet();
+  const rows = [];
+  const mk = (ic, c, label, a, danger) => rows.push(`<button class="menu-row${danger?" danger":""}" ${a}><span class="itile ${c}" aria-hidden="true">${svg(ic)}</span><span>${esc(label)}</span></button>`);
+  if (tr) mk("book","sand","Edit trip",`data-act="edit" data-sec="trips" data-id="${esc(tr.id)}"`);
+  else mk("book","sand","Edit trip",`data-act="shEdit" data-sec="sharedTrips" data-id="${esc(g.id)}"`);
+  if (g) mk("share","blue","Share or invite",`data-act="tripInvite"`);
+  else if (SH.status==="ready") mk("share","blue","Share or invite",`data-act="shareTrip" data-id="${esc(tr.id)}"`);
+  if (g && amOwner(g)) mk("globe","teal",ui.stopArm===g.id?"Tap again to turn off invite links":"Turn off invite links",`data-act="stopInvites"`);
+  if (tr && /^https:\/\/(www\.)?wanderlog\.com\//.test(tr.wanderlog||"")) rows.push(`<a class="menu-row" href="${esc(tr.wanderlog)}" target="_blank" rel="noopener"><span class="itile teal" aria-hidden="true">${svg("map")}</span><span>Open in Wanderlog</span></a>`);
+  if (tr) mk("flag","rose","Delete trip",`data-act="tripDel" data-sec="trips" data-id="${esc(tr.id)}"`, true);
+  if (g && !amOwner(g)) mk("flag","rose","Leave shared trip",`data-act="tripDel" data-sec="sharedTrips" data-id="${esc(g.id)}"`, true);
+  if (!tr && g && amOwner(g)) mk("flag","rose","Delete trip",`data-act="tripDel" data-sec="sharedTrips" data-id="${esc(g.id)}"`, true);
+  root.innerHTML = sheetShell("Trip options", `<div class="menu-list">${rows.join("")}</div>`);
 }
 function pasteGo(){
   const el = document.getElementById("paste_txt"), r = window.OXLIB.parseBooking(el ? el.value : "");
   if (!r){ toast("Couldn't find a flight or stay in that\nAdd it by hand instead"); return; }
-  ui.paste = false; const rec = Object.assign({}, r.rec); Object.keys(rec).forEach(k=>{ if (!rec[k]) delete rec[k]; });
-  render(); openSheet(r.sec, null, rec);
+  const rec = Object.assign({}, r.rec); Object.keys(rec).forEach(k=>{ if (!rec[k]) delete rec[k]; });
+  openSheet(r.sec, null, rec);
 }
 // shortcut: official links for a few non-Schengen places only; add more as trips need them
 const SCHENGEN = "AT BE BG CH CZ DE DK EE ES FI FR GR HR HU IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK".split(" ");
@@ -3838,8 +3877,8 @@ function act(a, ds, el, ev){
         else navigator.clipboard.writeText(url).then(()=>toast("Invite link copied\nIt works for 14 days"),()=>toast(url));
       }, ()=>toast("Couldn't make an invite link\nCheck your connection"));
       break; }
-    case "stopInvites": { if (ui.stopArm!==SH.open){ ui.stopArm = SH.open; render(); break; } ui.stopArm = null;
-      stopInvites(SH.open).then(n=>{ toast(n ? "Invite links turned off" : "No invite links to turn off"); render(); }, ()=>toast("Couldn't turn off invite links\nCheck your connection")); break; }
+    case "stopInvites": { if (ui.stopArm!==SH.open){ ui.stopArm = SH.open; render(); if (sheet && sheet.sec==="tripMenu") renderSheet(); break; } ui.stopArm = null;
+      stopInvites(SH.open).then(n=>{ toast(n ? "Invite links turned off" : "No invite links to turn off"); render(); if (sheet && sheet.sec==="tripMenu") closeSheet(); }, ()=>toast("Couldn't turn off invite links\nCheck your connection")); break; }
     case "addMe": { if (!myName()){ toast("Set your name first"); openSheet("settings"); break; }
       db.collection("shared").doc(SH.open).update({members: firebase.firestore.FieldValue.arrayUnion(myName())}).then(()=>toast("Added you to the trip"),()=>toast("Couldn't add you\nCheck your connection"));
       break; }
@@ -3866,8 +3905,14 @@ function act(a, ds, el, ev){
     case "posterMenu": { const o = document.getElementById("shareOpts"); if (o){ o.hidden = !o.hidden; el.setAttribute("aria-expanded", String(!o.hidden)); } break; }
     case "poster": { const o = document.getElementById("shareOpts"), m = document.querySelector('[data-act="posterMenu"]'); if (o) o.hidden = true; if (m) m.setAttribute("aria-expanded","false"); savePoster(ds.k); break; }
     case "refreshApp": refreshApp(); break;
-    case "paste": ui.paste = !ui.paste; render(); if (ui.paste){ const el = document.getElementById("paste_txt"); if (el) el.focus(); } break;
-    case "pasteGo": pasteGo(); break;
+    case "paste": openSheet("pasteBooking"); break;
+    case "tripAdd": openSheet("tripAdd", null, ds.shared ? {shared:ds.shared} : {tripId:ds.trip}, el); break;
+    case "tripMenu": openSheet("tripMenu", null, ui.travelSeg==="friends" ? {shared:SH.open} : {tripId:ui.openTrip}, el); break;
+    case "tripInvite": closeSheet(); act("invite", ds, el); break;
+    case "tripDel": openSheet(ds.sec, ds.id, null, el); sheet.confirmDelete = true; renderSheet(); break;
+    case "tripPack": { ensurePackLists(); const l = S.packlists.find(x=>x.tripId===ds.trip), tr = S.trips.find(x=>x.id===ds.trip);
+      if (!l){ openSheet("packlists", null, {tripId:ds.trip, name:tr?tr.name:""}, el); break; }
+      closeSheet(); ui.tripSeg = "pack"; render(); setTimeout(()=>{ const i = document.getElementById("pka-"+l.id); if (i) i.focus(); }, 60); break; }
     case "routeAdd": routeAdd(); break;
     case "rcPick": rcPick(ds.d); break;
     case "rcStep": { const [y,m] = RC.m.split("-").map(Number), x = new Date(y, m-1+Number(ds.d), 1); RC.m = x.getFullYear()+"-"+pad(x.getMonth()+1); document.getElementById("rcal").innerHTML = rangeCal(); break; }

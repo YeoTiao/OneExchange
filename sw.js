@@ -1,5 +1,5 @@
 // Offline support: keep a copy of the app so it opens without a connection.
-const CACHE = "mantou-v57";
+const CACHE = "mantou-v58";
 const SHELL = ["./", "index.html", "lib.js", "app.js", "config.js", "manifest.webmanifest", "icons/app-icon.svg", "icons/mark-gradient.svg", "icons/icon-192.png", "icons/icon-apple-180.png", "data/world-50m.json", "vendor/topojson-client.min.js", "icons/icon-512.png", "icons/icon-maskable-512.png", "fonts/Outfit-latin-variable.woff2", "fonts/OFL.txt"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.clients.matchAll({type: "window"})).then(cs => cs.forEach(c => c.postMessage({type: "update-ready"})))); });
 // The app asks for the swap when you tap Refresh; until then the old version keeps running
