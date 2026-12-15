@@ -58,7 +58,7 @@ function withLegacy(stored){ const out = Object.assign({}, stored); Object.keys(
 let S = {};
 function blank(){ const s={settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS))}; SECTIONS.slice(1).forEach(k=>s[k]=[]); return s; }
 S = blank();
-const ui = {tab:"home", travelSeg:"trips", schoolDate:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
+const ui = {tab:"home", travelSeg:"trips", schoolDate:null, schoolSeg:"timetable", mod:null, calMonth:null, calDay:null, calSetOn:null, month:null, more:null, openTrip:null, saveMode:"local", toast:null};
 try { const t = localStorage.getItem("xc.tab"); if (t) ui.tab = t; } catch(e){}
 
 /* ---------- storage: account (db) with device cache ---------- */
@@ -1905,7 +1905,7 @@ function viewSchool(){
   if (seg==="calendar") return topBar("School") + segH + calendarView();
   if (!ui.schoolDate) ui.schoolDate = today();
   const sel = ui.schoolDate, mon = addDays(sel, -dowIdx(sel)), week = Array.from({length:7}, (_,i)=>addDays(mon, i)), t = today();
-  const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
+  const chips = week.map((d,i)=>{ const n = classesOn(d).length; return `<button class="chip wk${d===t?" is-today":""}" data-act="day" data-d="${d}" aria-pressed="${esc(d===sel)}" aria-label="${esc(fmtDW(d))}${n?", "+n+" class"+(n===1?"":"es"):""}"><span class="wk-d">${DAYS[i]}</span><b class="wk-n">${+d.slice(8)}</b><span class="wk-c">${n||""}</span></button>`; }).join("");
   const cls = classesOn(sel), weekLabel = fmtD(mon)+" – "+fmtD(week[6]);
   const mods = modList();
   const isOpen = d => d.kind==="Exam" ? d.due>=t : !d.done;
@@ -1928,27 +1928,43 @@ ${spain?`<div class="list"><button class="item sm-row" data-act="spainAdmin"><sp
    The IE academic dates only show during your exchange. */
 function dayEvents(d){
   const ev = [], w = whereOn(d);
-  classesOn(d).forEach(c=>ev.push({k:"class", h:classRow(c, d)}));
-  S.deadlines.filter(x=>x.due===d).forEach(x=>ev.push({k:x.kind==="Exam"?"exam":"due", h:deadlineRow(x)}));
-  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
+  classesOn(d).forEach(c=>ev.push({k:"class", t:c.code||c.name||"Class", h:classRow(c, d)}));
+  S.deadlines.filter(x=>x.due===d).forEach(x=>ev.push({k:x.kind==="Exam"?"exam":"due", t:x.title||x.name||"Due", h:deadlineRow(x)}));
+  S.trips.filter(tr=>tr.start<=d && d<=tr.end).forEach(tr=>ev.push({k:"trip", t:tr.name, h:`<button class="item" data-act="trip" data-id="${esc(tr.id)}">${itile("Trip")}<div class="main"><div class="t">${esc(tr.name)}</div><div class="s">${esc(w&&w.kind==="trip"?placeName(w):"")}</div></div></button>`}));
   if (w && w.cc){ const region = CITY_REGION[(w.city||"").toLowerCase()];
-    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", h:`<div class="item static">${itile("Holiday")}<div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
-  if (isIE() && inTerm(d)) IE_CAL.filter(c=>c.k!=="hol" && (c.d===d || (c.e && c.d<=d && d<=c.e))).forEach(c=>ev.push({k:c.k==="break"?"brk":"term", h:calRow(c)}));
+    holidaysFor(w.cc, d.slice(0,4)).filter(h=>h.d===d && (!h.regions || (region && h.regions.includes(region)))).forEach(h=>ev.push({k:"hol", t:h.t, h:`<div class="item static">${itile("Holiday")}<div class="main"><div class="t">${esc(h.t)}</div><div class="s">${esc(ccName(w.cc))}${w.kind==="trip"?", shops may be shut":""}</div></div></div>`})); }
+  if (isIE() && inTerm(d)) IE_CAL.filter(c=>c.k!=="hol" && (c.d===d || (c.e && c.d<=d && d<=c.e))).forEach(c=>ev.push({k:c.k==="break"?"brk":"term", t:c.t||c.name||"", h:calRow(c)}));
   return ev;
 }
+function calGoto(ym){ ui.calMonth = ym; ui.calDay = ym===today().slice(0,7) ? today() : ym+"-01"; ui.calSetOn = today(); }
+function calMonthList(cur){
+  const t = today(), ym = d => d.slice(0,7), next = x => { let [y,m] = x.split("-").map(Number); m++; if (m>12){ m = 1; y++; } return y+"-"+pad(m); };
+  let a = S.settings.start ? ym(S.settings.start) : ym(t), z = S.settings.end ? ym(S.settings.end) : ym(addDays(t, 190));
+  { let [y,m] = a.split("-").map(Number); m--; if (m<1){ m = 12; y--; } a = y+"-"+pad(m); }
+  if (!S.settings.start || ym(t) < a) a = ym(t);
+  if (cur < a) a = cur; if (cur > z) z = cur;
+  const out = []; for (let x=a; x<=z && out.length<120; x=next(x)) out.push(x); return out;
+}
 function calendarView(){
-  const t = today(); if (!ui.calMonth) ui.calMonth = t.slice(0,7); if (!ui.calDay) ui.calDay = t;
-  const [y, m] = ui.calMonth.split("-").map(Number), first = ui.calMonth+"-01", lead = dowIdx(first), days = new Date(y, m, 0).getDate();
-  const cells = []; for (let i=0;i<lead;i++) cells.push(`<span></span>`);
-  for (let n=1;n<=days;n++){ const d = ui.calMonth+"-"+pad(n), ev = dayEvents(d), kinds = [...new Set(ev.map(e=>e.k))];
-    cells.push(`<button class="scal-d${d===t?" today":""}${d===ui.calDay?" on":""}${dowIdx(d)>=5?" we":""}" data-act="calDay" data-d="${d}" aria-label="${esc(fmtDW(d))}${ev.length?", "+ev.length+" things":""}"><span>${n}</span><span class="sdots">${kinds.slice(0,4).map(k=>`<b class="sd k-${k}"></b>`).join("")}</span></button>`); }
+  const t = today();
+  if (!ui.calMonth) ui.calMonth = t.slice(0,7);
+  if (!ui.calDay) ui.calDay = t;
+  // left open overnight: the selected day follows today unless another month was picked
+  if (ui.calSetOn && ui.calSetOn!==t && ui.calMonth===ui.calSetOn.slice(0,7)){ ui.calMonth = t.slice(0,7); ui.calDay = t; }
+  ui.calSetOn = t;
+  const [y, m] = ui.calMonth.split("-").map(Number), first = ui.calMonth+"-01", lead = dowIdx(first), days = new Date(y, m, 0).getDate(), rows = Math.ceil((lead+days)/7);
+  const cells = [];
+  for (let i=0;i<rows*7;i++){
+    const d = addDays(first, i-lead), out = d.slice(0,7)!==ui.calMonth, ev = dayEvents(d), n = +d.slice(8);
+    const chips = ev.slice(0,3).map(e=>`<span class="scal-e k-${e.k}">${esc(e.t||"")}</span>`).join("");
+    cells.push(`<button class="scal-d${d===t?" is-today":""}${d===ui.calDay&&d!==t?" on":""}${out?" out":""}" data-act="calDay" data-d="${d}" aria-label="${esc(fmtDW(d))}${ev.length?", "+ev.length+" things":""}"><span class="scal-n">${n}</span>${chips}${ev.length>3?`<span class="scal-more">+${ev.length-3}</span>`:""}</button>`); }
   const label = new Date(y, m-1, 1).toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  const mons = calMonthList(ui.calMonth).map((x,i,arr)=>{ const yr = x.slice(0,4), yl = x.slice(5)==="01" && i>0 ? `<span class="scal-yr">${yr}</span>` : "";
+    return yl + `<button class="scal-m${x===ui.calMonth?" on":""}" data-act="calMonth" data-m="${x}" aria-pressed="${x===ui.calMonth}">${new Date(+yr, +x.slice(5)-1, 1).toLocaleDateString("en-GB", {month:"short"})}</button>`; }).join("");
   const sel = ui.calDay, ev = dayEvents(sel), w = whereOn(sel);
-  return `<div class="card stack scal"><div class="row between"><button class="btn ghost sm" data-act="calStep" data-d="-1" aria-label="Previous month">${svg("back","sm")}</button><h3>${esc(label)}</h3><button class="btn ghost sm" data-act="calStep" data-d="1" aria-label="Next month">${svg("next","sm")}</button></div>
-    <div class="scal-grid">${DAYS.map(d=>`<span class="scal-h">${d.slice(0,1)}</span>`).join("")}${cells.join("")}</div>
-    <div class="scal-key small muted"><span><b class="sd k-class"></b>Class</span><span><b class="sd k-exam"></b>Exam</span><span><b class="sd k-due"></b>Due</span><span><b class="sd k-trip"></b>Trip</span><span><b class="sd k-hol"></b>Holiday</span></div></div>
+  return `<h2>${esc(label)}</h2><div class="scal-months">${mons}</div>
+    <div class="card scal"><div class="scal-wk">${DAYS.map(d=>`<span class="scal-h">${d.slice(0,1)}</span>`).join("")}</div><div class="scal-grid" data-swipe="cal">${cells.join("")}</div></div>
     <section class="stack"><div class="sect-head"><h2>${esc(fmtDW(sel))}</h2><span class="small muted">${esc(placeName(w))}</span></div>${ev.length?`<div class="list">${ev.map(e=>e.h).join("")}</div>`:`<div class="empty">Nothing on</div>`}</section>
-    ${isIE()?`<section class="stack"><h2>Days off for travel</h2>${freeList(6)}</section>`:""}
     <button class="btn" data-act="ics">Add to phone calendar</button>`;
 }
 
@@ -3603,7 +3619,7 @@ function rangeCal(a0, b0){
   const [y, m] = RC.m.split("-").map(Number), first = RC.m+"-01", lead = dowIdx(first), n = new Date(y, m, 0).getDate(), t = today();
   const cells = []; for (let i=0;i<lead;i++) cells.push(`<span></span>`);
   for (let i=1;i<=n;i++){ const d = RC.m+"-"+pad(i), end = d===a || d===b, inR = a && b && d>a && d<b;
-    cells.push(`<button type="button" class="rc-d${end?" on":""}${inR?" in":""}${d===t?" today":""}${a&&b&&d===a&&a!==b?" first":""}${a&&b&&d===b&&a!==b?" last":""}" data-act="rcPick" data-d="${d}" aria-label="${esc(fmtDW(d))}" aria-pressed="${esc(end||!!inR)}">${i}</button>`); }
+    cells.push(`<button type="button" class="rc-d${end?" on":""}${inR?" in":""}${d===t?" is-today":""}${a&&b&&d===a&&a!==b?" first":""}${a&&b&&d===b&&a!==b?" last":""}" data-act="rcPick" data-d="${d}" aria-label="${esc(fmtDW(d))}" aria-pressed="${esc(end||!!inR)}">${i}</button>`); }
   const nDays = a && b ? daysBetween(a, b)+1 : 0;
   const head = !a ? "Tap the first day" : !b || RC.next==="end" ? `${fmtDW(a)}, now tap the last day` : `${fmtDW(a)} to ${fmtDW(b)}, ${nDays} day${nDays===1?"":"s"}`;
   const label = new Date(y, m-1, 1).toLocaleDateString("en-GB", {month:"long", year:"numeric"});
@@ -3933,7 +3949,7 @@ document.addEventListener("touchstart", e=>{ PS.on = false; const t = e.touches[
 document.addEventListener("touchend", e=>{
   if (!PS.on) return; PS.on = false; const t = e.changedTouches[0], dx = t.clientX - PS.x0, dy = t.clientY - PS.y0;
   if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)*0.6) return;
-  if (PS.k==="week") act("schoolWeek", {d: dx < 0 ? "7" : "-7"}); else act("mStep", {d: dx < 0 ? "1" : "-1"});
+  if (PS.k==="week") act("schoolWeek", {d: dx < 0 ? "7" : "-7"}); else if (PS.k==="cal") act("calStep", {d: dx < 0 ? "1" : "-1"}); else act("mStep", {d: dx < 0 ? "1" : "-1"});
   const r = document.getElementById(PS.k==="week" ? "wkRes" : "mRes"); if (r && MOTION()) r.animate([{transform:`translateX(${dx<0?24:-24}px)`, opacity:.3}, {transform:"none", opacity:1}], {duration:260, easing:EASE});
 });
 
@@ -4053,6 +4069,7 @@ function render(){
   if (was!==key){ app.scrollTop = SCROLL.mem[key] || 0; SCROLL.key = key; }
   if (ui.tab==="more" && ui.more==="map") mountMap();
   if (ui.tab==="travel" && ui.travelSeg==="world") mountWorld();
+  { const mc = app.querySelector(".scal-m.on"); if (mc) mc.scrollIntoView({inline:"center", block:"nearest"}); }
   if (ui.flash) applyPulse();
   histSync();
 }
@@ -4149,8 +4166,9 @@ function act(a, ds, el, ev){
     case "packPhoto": document.getElementById("packFile").click(); break;
     case "module": ui.tab = "school"; ui.mod = ds.k || null; if (ds.k) freshScreen(); render(); break;
     case "sSeg": ui.schoolSeg = ds.k; ui.mod = null; render(); break;
-    case "calDay": ui.calDay = ds.d; render(); break;
-    case "calStep": { const [y,m] = ui.calMonth.split("-").map(Number), d = new Date(y, m-1+Number(ds.d), 1); ui.calMonth = d.getFullYear()+"-"+pad(d.getMonth()+1); ui.calDay = ui.calMonth===today().slice(0,7) ? today() : ui.calMonth+"-01"; render(); break; }
+    case "calDay": ui.calDay = ds.d; ui.calMonth = ds.d.slice(0,7); ui.calSetOn = today(); render(); break;
+    case "calMonth": calGoto(ds.m); render(); break;
+    case "calStep": { const [y,m] = ui.calMonth.split("-").map(Number), d = new Date(y, m-1+Number(ds.d), 1); calGoto(d.getFullYear()+"-"+pad(d.getMonth()+1)); render(); break; }
     case "outline": openSheet("outline", null, {k:ds.k}, el); break;
     case "outlinePdf": document.getElementById("outlineFile").click(); break;
     case "outlineFind": { const ta = document.getElementById("ol_txt"), list = parseSessions(ta.value), msg = document.getElementById("olMsg"); if (list.length){ ta.value = sessionsText(list); if (msg) msg.textContent = `Found ${list.length} sessions`; } else if (msg) msg.textContent = "No lines starting with Session and a number"; break; }
