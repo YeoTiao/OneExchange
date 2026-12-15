@@ -600,6 +600,36 @@ function closeSheet(){
 }
 // Every sheet: long lists (countries, currencies) get a search box that narrows the list as you type
 function renderSheet(){ drawSheet(); if (sheet) searchSelects(document.getElementById("sheetRoot")); }
+/* Sliding pill for every .seg. render() swaps the DOM, so remember where each pill was, redraw it there
+   without a transition, then let it glide to the new option (FLIP). Same-pass content fades in. */
+const SEGPOS = {page:new Map(), sheet:new Map()};
+function slideSegs(root, scope, instant){
+  if (!root) return;
+  const mem = SEGPOS[scope], seen = new Set(), todo = [], reduce = !MOTION();
+  root.querySelectorAll(".seg").forEach((seg, i)=>{
+    const on = seg.querySelector('button[aria-pressed="true"]');
+    if (!on || !seg.offsetWidth) return;
+    const key = ui.tab+"|"+(seg.getAttribute("aria-label")||seg.className)+"|"+i; seen.add(key);
+    const x = on.offsetLeft, w = on.offsetWidth, old = mem.get(key);
+    mem.set(key, {x, w, k:on.dataset.k||on.textContent});
+    todo.push({seg, x, w, old: instant ? null : old});
+  });
+  for (const k of [...mem.keys()]) if (!seen.has(k)) mem.delete(k);
+  todo.forEach(t=>{ t.seg.classList.add("seg-ni"); const o = t.old || t; t.seg.style.setProperty("--sx", o.x+"px"); t.seg.style.setProperty("--sw", o.w+"px"); });
+  void root.offsetWidth;
+  todo.forEach(t=>t.seg.classList.remove("seg-ni"));
+  void root.offsetWidth;
+  todo.forEach(t=>{
+    t.seg.style.setProperty("--sx", t.x+"px"); t.seg.style.setProperty("--sw", t.w+"px");
+    if (t.old && (t.old.x!==t.x || t.old.w!==t.w) && !reduce){
+      // the content under a swapped segment fades in instead of hard-swapping
+      for (let n = t.seg.nextElementSibling; n; n = n.nextElementSibling) n.animate([{opacity:0, transform:"translateY(4px)"}, {opacity:1, transform:"none"}], {duration:160, easing:EASE});
+    }
+  });
+}
+window.addEventListener("resize", ()=>{ slideSegs(document.getElementById("app"), "page", true); slideSegs(document.getElementById("sheetRoot"), "sheet", true); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ slideSegs(document.getElementById("app"), "page", true); slideSegs(document.getElementById("sheetRoot"), "sheet", true); });
+new MutationObserver(()=>{ if (!sheet) SEGPOS.sheet.clear(); else slideSegs(document.getElementById("sheetRoot"), "sheet"); }).observe(document.getElementById("sheetRoot"), {childList:true});
 function searchSelects(root){
   root.querySelectorAll(".field select, .stop-in select").forEach(sel=>{
     if (sel.options.length <= 12 || sel.dataset.q) return; sel.dataset.q = "1";
@@ -4035,7 +4065,7 @@ function viewKey(){
   if (t==="money") return t+":"+(ui.mScreen||"dash")+(ui.mScreen==="group" ? ":"+ui.mGroup : "");
   if (t==="travel") return t+":"+ui.travelSeg+":"+(ui.openTrip||"")+":"+(ui.openStay||"")+":"+(SH.open||"");
   if (t==="more") return t+":"+(ui.more||"");
-  if (t==="school") return t+":"+(ui.mod||ui.schoolSeg);
+  if (t==="school") return t+":"+(ui.mod||"main"); // Timetable and Calendar share one scroll position, so swapping never jumps
   return t;
 }
 // Opening a screen starts at its top; coming back finds it where you left it
@@ -4063,14 +4093,17 @@ function render(){
   // a redraw from new data keeps the box you're typing in, and where the cursor is
   const fo = document.activeElement, foId = fo && fo.id && app.contains(fo) && /^(INPUT|TEXTAREA)$/.test(fo.tagName) ? fo.id : null, sel = foId ? [fo.selectionStart, fo.selectionEnd] : null;
   app.classList.toggle("mapmode", ui.tab==="travel" && ui.travelSeg==="world");
+  const keepTop = app.scrollTop;
   app.innerHTML = v();
+  if (was===key && app.scrollTop!==keepTop) app.scrollTop = keepTop;
   if (foId && was===key){ const n = document.getElementById(foId); if (n){ n.focus({preventScroll:true}); try { n.setSelectionRange(sel[0], sel[1]); } catch(e){} } }
   // Each screen keeps where it was scrolled to. New data on the same screen never moves it.
   if (was!==key){ app.scrollTop = SCROLL.mem[key] || 0; SCROLL.key = key; }
   if (ui.tab==="more" && ui.more==="map") mountMap();
   if (ui.tab==="travel" && ui.travelSeg==="world") mountWorld();
-  { const mc = app.querySelector(".scal-m.on"); if (mc) mc.scrollIntoView({inline:"center", block:"nearest"}); }
+  { const mc = app.querySelector(".scal-m.on"), row = mc && mc.parentElement; if (row) row.scrollLeft = mc.offsetLeft - (row.clientWidth - mc.offsetWidth)/2; }
   if (ui.flash) applyPulse();
+  slideSegs(app, "page");
   histSync();
 }
 document.addEventListener("click", ev=>{
