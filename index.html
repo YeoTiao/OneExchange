@@ -486,9 +486,12 @@ html[data-vt=expand]::view-transition-new(root),html[data-vt=collapse]::view-tra
 .qlog .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
 .q-pick{position:relative;overflow:hidden}
 .q-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
-.q-people{flex-wrap:wrap;overflow:visible}
+.q-people,.q-pws{flex-wrap:wrap;overflow:visible}
 .q-add{display:inline-flex;gap:6px;align-items:center}
 .q-add input{width:140px;min-height:36px;padding:0 10px}
+.pw-set .main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pw-set .chips{flex-wrap:wrap;overflow:visible}
+.pw-set .chip .ic{width:14px;height:14px;opacity:.6}
 .q-split{gap:14px;background:var(--surface2)}
 .q-split .seg{align-self:stretch}
 .q-split .seg button{flex:1}
