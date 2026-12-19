@@ -33,7 +33,7 @@ function fabFor(){
 }
 
 /* ---------- constants ---------- */
-const BUILD = 56;   // bump with CACHE in sw.js
+const BUILD = 57;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR","PHP","MXN","BRL","ZAR","ILS"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -4141,8 +4141,18 @@ function render(){
   slideSegs(app, "page");
   histSync();
 }
+// Tapping anywhere outside an open name box (new card, new person) closes it
+function closeAddBoxes(ev){
+  if (ev.target.closest(".q-add")) return false;
+  let qd = false, rd = false;
+  if (sheet && sheet.sec==="qlog" && (Q.adding || Q.addingPw)){ Q.adding = false; Q.addingPw = false; qd = true; }
+  if (ui.pwAdding){ ui.pwAdding = false; rd = true; }
+  return qd ? "q" : rd ? "r" : false;
+}
 document.addEventListener("click", ev=>{
-  const el = ev.target.closest("[data-act]"); if (!el) return;
+  const shut = closeAddBoxes(ev);
+  const el = ev.target.closest("[data-act]");
+  if (!el || el.dataset.act==="scrim"){ if (shut==="q" && (!el || ev.target!==el)) qDraw(); else if (shut==="r") render(); if (!el) return; }
   if (el.tagName==="A" && el.getAttribute("href")==="#") ev.preventDefault();
   const a = el.dataset.act, ds = el.dataset;
   if (a==="scrim"){ if (ev.target===el) closeSheet(); return; }
