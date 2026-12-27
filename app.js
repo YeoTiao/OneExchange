@@ -33,7 +33,7 @@ function fabFor(){
 }
 
 /* ---------- constants ---------- */
-const BUILD = 57;   // bump with CACHE in sw.js
+const BUILD = 58;   // bump with CACHE in sw.js
 const CURRENCIES = ["SGD","EUR","GBP","USD","CHF","CZK","HUF","PLN","SEK","NOK","DKK","ISK","TRY","RON","BGN","MAD","AUD","NZD","CAD","JPY","KRW","CNY","HKD","TWD","THB","MYR","IDR","INR","PHP","MXN","BRL","ZAR","ILS"];
 // Approximate value of 1 unit in SGD. Editable in Settings.
 const DEFAULT_RATES_SGD = {CZK:0.057,HUF:0.0036,PLN:0.33,ISK:0.0095,TRY:0.033,RON:0.29,BGN:0.74,MAD:0.13,SGD:1,EUR:1.50,GBP:1.73,USD:1.30,AUD:0.86,NZD:0.78,CAD:0.95,CHF:1.62,SEK:0.135,NOK:0.125,DKK:0.20,JPY:0.0088,KRW:0.00095,CNY:0.18,HKD:0.167,TWD:0.041,THB:0.039,MYR:0.30,IDR:0.00008,INR:0.0155};
@@ -354,7 +354,7 @@ function nameForm(first){
     <div class="row" style="justify-content:${first?"center":"flex-end"}">${first?"":`<button type="button" class="btn ghost sm" data-act="unameCancel">Cancel</button>`}<button type="button" class="btn primary${first?"":" sm"}" id="unameSave" data-act="unameSave" disabled>${first?"Continue":"Save"}</button></div></form>`;
 }
 function viewPickName(){
-  return `<div class="gate stack"><img class="w-mark small" src="icons/mark-gradient.svg" alt="" width="72" height="72"><h1 style="font-size:1.6rem">Pick a username</h1>
+  return `<div class="gate stack"><img class="w-mark small" src="icons/mark-gradient.svg" alt="" width="72" height="72"><h1 style="font-size:1.5rem;line-height:2rem">Pick a username</h1>
     <p class="muted">Your unique name in OneExchange<br>You can change it later in Settings</p>${nameForm(true)}</div>`;
 }
 document.addEventListener("input", ev=>{ if (ev.target.id==="uname"){ const n = normName(ev.target.value); if (n!==ev.target.value) ev.target.value = n; checkName(n); } });
@@ -780,7 +780,7 @@ function renderSettingsSheet(root){
       <div class="field"><label for="s_country">Exchange country</label><select id="s_country">${COUNTRY_OPTS().map(([c,n])=>`<option value="${c}"${c===ccFromName(st.country)?" selected":""}>${esc(n)}</option>`).join("")}</select></div>
       <div class="field full"><label for="s_school">Exchange school</label><input id="s_school" value="${esc(st.school)}"></div>
       <div class="field full"><label for="s_name">Your name (for shared trips)</label><input id="s_name" value="${esc(st.myName||"")}"></div>
-      <div class="field full"><span class="small" style="font-weight:500;color:var(--muted)">IE 2026–27 semester</span><div class="row">${SEMESTERS.map((x,i)=>`<button type="button" class="chip" data-act="semester" data-i="${esc(i)}">${x[0]}, ${fmtD(x[1])} – ${fmtD(x[2])}</button>`).join("")}</div></div>
+      <div class="field full"><span class="small" style="font-weight:400;color:var(--muted)">IE 2026–27 semester</span><div class="row">${SEMESTERS.map((x,i)=>`<button type="button" class="chip" data-act="semester" data-i="${esc(i)}">${x[0]}, ${fmtD(x[1])} – ${fmtD(x[2])}</button>`).join("")}</div></div>
       <div class="field"><label for="s_start">You arrive</label><input id="s_start" type="date" value="${esc(st.start)}"></div>
       <div class="field"><label for="s_end">You leave</label><input id="s_end" type="date" value="${esc(st.end)}"></div>
       <div class="field full small muted">Your money pot, daily budget and before-you-left spending run between these dates, so use when you land and when you fly home</div>
@@ -822,6 +822,13 @@ function renderTabs(){
   row.querySelectorAll("button").forEach(b=>{ const o = was.get(b.dataset.k); if (!o) return; const n = b.getBoundingClientRect(), dx = (o.left+o.width/2) - (n.left+n.width/2);
     if (Math.abs(dx) > .5) b.animate([{transform:`translateX(${dx}px)`}, {transform:"none"}], {duration:320, easing:"cubic-bezier(.3,.7,.2,1)"}); });
 }
+// The + button can come and go after the tabs are drawn (the map hides it), which resizes the bar: move the pill with it
+function placePill(){
+  const row = document.getElementById("tabs"), on = row && row.querySelector('[aria-current="page"]'); if (!on || !on.offsetWidth) return;
+  row.style.setProperty("--tx", on.offsetLeft+"px"); row.style.setProperty("--tw", on.offsetWidth+"px");
+}
+if (window.ResizeObserver) new ResizeObserver(placePill).observe(document.getElementById("tabs"));
+if (document.fonts) document.fonts.ready.then(placePill);
 // The app scrolls inside #app, between a header and tab bar that never move, like a native app.
 // The browser page itself never scrolls, so on iPhone the address bar and tab bar stay put.
 const SC = () => document.getElementById("app");
@@ -851,15 +858,76 @@ function clockLine(){
   if (c && r[c]!=null && r[h]!=null){ const one = rate(c); parts.push(`<span class="num">${cash(1, c, 0)} ${cash(one, h, one<0.1?4:2)}</span>`); }
   return parts.length ? `<div class="hero-line">${parts.join(" · ")}</div>` : "";
 }
+/* ---------- hero photos ----------
+   A free-licensed photo of the place from Wikipedia, with its credit. The hero keeps its size and shows a warm sky
+   until (or unless) the photo arrives. Found photos, and places with none, are remembered for 30 days. */
+const HERO = {key:"ox.heroPhoto.v1", map:null, nodes:new Map(), busy:new Set(), failed:new Map()};
+const HERO_TTL = 30*864e5, HERO_SKIP = /montage|collage|collag|mosaic|map|flag|coat|logo|locator|\.svg$/i;
+const HERO_API = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*";
+function heroMap(){ if (!HERO.map){ try { HERO.map = JSON.parse(localStorage.getItem(HERO.key))||{}; } catch(e){ HERO.map = {}; } } return HERO.map; }
+const heroShell = (cls, place, inner, attrs) => `<section class="${cls} photo-hero"${attrs||""}><div class="hero-bg" data-place="${esc(place||"")}"></div><div class="hero-float"><div class="hero-credit"></div><div class="hero-glass glass">${inner}</div></div></section>`;
+function tripPlace(tr){
+  const s = tripStops(tr)[0];
+  return (s && placeName(s)) || String(tr.dest||"").split(",")[0].trim() || ccName(tripCC(tr)) || tr.name || "";
+}
+// Runs right after a redraw: the same <img> moves into the new hero, so a redraw never blinks or fades again
+function paintHeroes(){
+  document.querySelectorAll("#app .hero-bg").forEach(el=>{
+    const place = el.dataset.place.trim(), id = place.toLowerCase(); if (!id) return;
+    const hit = heroMap()[id];
+    if (hit && hit.src) mountHero(el, id, hit);
+    if (!hit || Date.now()-hit.ts > HERO_TTL) fetchHero(place, id);
+  });
+}
+function mountHero(el, id, hit){
+  let n = HERO.nodes.get(id);
+  if (!n || n.src!==hit.src){
+    const img = new Image(), link = document.createElement("a");
+    n = {src:hit.src, img, link};
+    img.alt = ""; img.decoding = "async";
+    link.target = "_blank"; link.rel = "noopener"; link.hidden = true; if (/^https:/.test(hit.href)) link.href = hit.href;
+    const who = document.createElement("span"), lic = document.createElement("span");
+    who.textContent = "Photo: " + (hit.artist || "Wikimedia Commons"); lic.textContent = hit.license ? ", "+hit.license : "";
+    link.append(who, lic);
+    img.onload = ()=>{ img.classList.add("on"); link.hidden = false; };
+    img.onerror = ()=>{ img.remove(); link.remove(); HERO.nodes.delete(id); };
+    img.src = hit.src;
+    HERO.nodes.set(id, n);
+  }
+  if (n.img.parentNode!==el) el.replaceChildren(n.img);
+  const slot = el.parentElement.querySelector(".hero-credit");
+  if (slot && n.link.parentNode!==slot) slot.replaceChildren(n.link);
+}
+async function fetchHero(place, id){
+  if (HERO.busy.has(id) || navigator.onLine===false || Date.now()-(HERO.failed.get(id)||0) < 60000) return;
+  HERO.busy.add(id);
+  const page = async q => { const r = await fetch(HERO_API+q); if (!r.ok) throw new Error("photo "+r.status); const j = await r.json(); if (!j.query) throw new Error("photo reply"); return Object.values(j.query.pages||{})[0] || {}; };
+  try {
+    const name = (await page("&redirects=1&prop=pageimages&piprop=name&pilicense=free&titles="+encodeURIComponent(place))).pageimage;
+    let entry = {src:""};
+    if (name && !HERO_SKIP.test(name)){
+      const info = ((await page("&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1280&titles="+encodeURIComponent("File:"+name))).imageinfo||[])[0];
+      if (info && info.thumburl){
+        const meta = info.extmetadata||{}, plain = v => new DOMParser().parseFromString(String(v||""), "text/html").body.textContent.replace(/\s+/g," ").trim();
+        entry = {src:info.thumburl, artist:plain((meta.Artist||{}).value), license:plain((meta.LicenseShortName||{}).value), href:info.descriptionurl||""};
+      }
+    }
+    entry.ts = Date.now(); heroMap()[id] = entry;
+    try { localStorage.setItem(HERO.key, JSON.stringify(HERO.map)); } catch(e){}
+    paintHeroes();
+  } catch(e){ HERO.failed.set(id, Date.now()); }
+  finally { HERO.busy.delete(id); }
+}
+window.addEventListener("online", ()=>{ HERO.failed.clear(); paintHeroes(); });
 function todayHero(){
   const st = S.settings, t = today();
-  if (!st.start || !st.end) return `<section class="today-hero"><button class="btn primary" data-act="settings">Set your dates</button></section>`;
+  if (!st.start || !st.end) return heroShell("today-hero", st.city, `<button class="btn primary" data-act="settings">Set your dates</button>`);
   const total = Math.max(1, daysBetween(st.start, st.end)), into = daysBetween(st.start, t), city = st.city || "your exchange";
   let top = "", num, sub;
   if (into < 0){ num = -into; sub = `${num===1?"day":"days"} until ${esc(city)}`; }
   else if (into > total){ num = total + 1; sub = "days abroad"; }
   else { top = `<div class="hero-day">Day</div>`; num = into + 1; const left = daysBetween(t, st.end); sub = `${left} day${left===1?"":"s"} to go`; }
-  return `<section class="today-hero">${top}<div class="hero-num">${num}</div><div class="hero-sub">${sub}</div>${clockLine()}</section>`;
+  return heroShell("today-hero", st.city, `${top}<div class="hero-num">${num}</div><div class="hero-sub">${sub}</div>${clockLine()}`);
 }
 // The one thing that matters most on a day: trip or flight, then exam or deadline, then class
 function dayMark(d){
@@ -1163,7 +1231,7 @@ function viewMoneyDash(){
 // Small version for the Home tab
 function moneyMini(){
   const s = (!S.settings.start || today() >= S.settings.start) ? safeToday() : null;
-  return s ? `<button class="card row between plain-card" data-act="tab" data-k="money"><span><span class="label">Safe to spend today</span><br><b class="num" style="font-size:1.5rem;font-weight:600">${cash(Math.max(0,s.safe), s.cur, 0)}</b></span><span class="btn primary sm" data-act="qlog">Log expense</span></button>`
+  return s ? `<button class="card row between plain-card" data-act="tab" data-k="money"><span><span class="label">Safe to spend today</span><br><b class="num" style="font-size:1.5rem;line-height:2rem;font-weight:600">${cash(Math.max(0,s.safe), s.cur, 0)}</b></span><span class="btn primary sm" data-act="qlog">Log expense</span></button>`
     : `<button class="card row between plain-card" data-act="tab" data-k="money"><span>Money</span><span class="btn primary sm" data-act="qlog">Log expense</span></button>`;
 }
 
@@ -1208,7 +1276,7 @@ function periodPicker(){
     const set = new Set(S.expenses.map(e=>(e.date||"").slice(0,7)).filter(Boolean)); set.add(t.slice(0,7));
     if (st.start && st.end){ let m = st.start.slice(0,7); while (m <= st.end.slice(0,7)){ set.add(m); m = addMonth(m+"-01", 1).slice(0,7); } }
     const months = [...set].sort(), years = [...new Set(months.map(m=>m.slice(0,4)))];
-    return `<div class="card picker stack">${years.map(y=>`<div class="stack" style="gap:6px"><div class="small muted">${y}</div><div class="pick-grid">${months.filter(m=>m.startsWith(y)).map(m=>{ const n = monthExpenses(m).length;
+    return `<div class="card picker stack">${years.map(y=>`<div class="stack" style="gap:8px"><div class="small muted">${y}</div><div class="pick-grid">${months.filter(m=>m.startsWith(y)).map(m=>{ const n = monthExpenses(m).length;
       return `<button class="pick${m===d.slice(0,7)?" on":""}${m===t.slice(0,7)?" now":""}" data-act="mPickTo" data-d="${m}-01"><b>${new Date(m+"-01T00:00").toLocaleDateString("en-GB",{month:"short"})}</b><span class="small muted">${n ? n+" logged" : ""}</span></button>`; }).join("")}</div></div>`).join("")}</div>`;
   }
   const pm = ui.mPickM || d.slice(0,7), first = dowIdx(pm+"-01"), n = dim(pm), ws = v==="week" ? weekStart(d) : null;
@@ -1257,7 +1325,7 @@ function expBody(){
   for (let i=1;i<=n;i++){ const ds = m+"-"+pad(i), a = per[ds]||0, l = lvl(a), trip = tripOn(ds);
     cells += `<button class="cday${trip?" trip":""}${ds===sel?" sel":""}${ds>t?" future":""}" data-act="mSel" data-d="${ds}" style="background:${l?`color-mix(in srgb,var(--accent) ${Math.round(l*100)}%,transparent)`:"var(--surface2)"}" aria-label="${fmtD(ds)}${a?", "+cash(a,cur,0):""}${trip?", "+esc(trip.name):""}"><b>${i}</b><span class="num">${a?cash(a,cur,0):""}</span></button>`; }
   const dayEx = mex.filter(e=>e.date===sel);
-  return stepper(label, "month") + `<div class="card stack" style="gap:6px"><div class="cal">${DAYS.map(x=>`<span class="dh">${x.slice(0,1)}</span>`).join("")}${cells}</div>
+  return stepper(label, "month") + `<div class="card stack" style="gap:8px"><div class="cal">${DAYS.map(x=>`<span class="dh">${x.slice(0,1)}</span>`).join("")}${cells}</div>
     <div class="row small muted cal-key"><span class="row" style="gap:4px">Less <i style="background:color-mix(in srgb,var(--accent) 18%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 42%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 70%,transparent)"></i><i style="background:var(--accent)"></i> More</span><span class="row" style="gap:4px"><i class="tripkey"></i> Trip</span></div></div>` +
     `<section class="stack"><div class="sect-head"><h2>${fmtDW(sel)}</h2><span class="num">${cash(sum(dayEx), cur)}</span></div>${dayEx.length ? `<div class="list">${dayEx.map(expRow).join("")}</div>` : `<div class="empty">Nothing logged on this day</div>`}${sel<=t ? `<button class="btn" data-act="qlog" data-d="${sel}">Log for ${esc(fmtDW(sel))}</button>` : ""}</section>`;
 }
@@ -1775,8 +1843,8 @@ function subTop(title, backAttrs, label){
   return `<header class="top trip-top${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" ${backAttrs} aria-label="${esc(label)}">${svg("back")}</button><h1>${esc(title)}</h1><span class="rbtn-gap"></span></header>`;
 }
 // Round back button, trip name, round "..." button
-function tripTop(name, back, menu){
-  return `<header class="top trip-top${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" data-act="${back}" data-id="" aria-label="Back to trips">${svg("back")}</button><h1>${esc(name)}</h1>${menu?`<button class="rbtn" data-act="tripMenu" aria-label="Trip options">${svg("more")}</button>`:`<span class="rbtn-gap"></span>`}</header>`;
+function tripTop(name, back, menu, bare){
+  return `<header class="top trip-top${bare?"":" hero-top"}${SC().scrollTop>4?" stuck":""}" id="topbar"><button class="rbtn" data-act="${back}" data-id="" aria-label="Back to trips">${svg("back")}</button><h1>${esc(name)}</h1>${menu?`<button class="rbtn" data-act="tripMenu" aria-label="Trip options">${svg("more")}</button>`:`<span class="rbtn-gap"></span>`}</header>`;
 }
 // The big countdown: days to go, which day you're on, or how long ago it was
 function tripHero(tr, extra){
@@ -1785,7 +1853,7 @@ function tripHero(tr, extra){
   else if (t<=tr.end){ num = `Day ${daysBetween(tr.start, t)+1}<small> of ${total}</small>`; }
   else { const n = daysBetween(tr.end, t); num = n+(n===1?" day":" days")+" ago"; cls = " past"; }
   if (!cls && num.replace(/<[^>]+>/g,"").length>6) cls = " long";
-  return `<section class="trip-hero" data-vt="detail"><div class="hero-num${cls}">${num}</div><div class="trip-dates">${esc(rangeText(tr.start, tr.end))}</div>${extra||""}</section>`;
+  return heroShell("trip-hero", tripPlace(tr), `<div class="hero-num${cls}">${num}</div><div class="trip-dates">${esc(rangeText(tr.start, tr.end))}</div>${extra||""}`, ' data-vt="detail"');
 }
 // One row of the plan: time, icon tile, title and one muted line
 const tlRow = o => `<button class="item tl-row" ${o.act}><span class="time">${esc(o.time||"")}</span>${o.tile}<div class="main"><div class="t">${esc(o.t)}</div>${o.s?`<div class="s">${esc(o.s)}</div>`:""}</div></button>`;
@@ -1803,7 +1871,7 @@ function tripDetail(id){
   const tr = S.trips.find(x=>x.id===id);
   if (!tr && String(id).startsWith("sh-")){ const g0 = shTrip(String(id).slice(3));
     if (g0 && groupKind(g0)!=="trip"){ ui.openTrip = null; ui.travelSeg = "friends"; SH.open = g0.id; return friendsView(); }
-    if (SH.waitUntil > Date.now()) return tripTop("Trip", "trip", false) + `<div class="empty">Opening the trip…</div>`; }
+    if (SH.waitUntil > Date.now()) return tripTop("Trip", "trip", false, true) + `<div class="empty">Opening the trip…</div>`; }
   if (!tr){ ui.openTrip=null; return tripList(); }
   ensurePackLists();
   const g = sharedOf(tr); if (g) SH.open = g.id;
@@ -2506,7 +2574,7 @@ function drawMarkers(){
   mapItems().forEach(it=>{ const g = GEO[it.q]; if (!g) return; pts.push(g);
     window.L.circleMarker(g, {radius:8, color:"#fff", weight:2, fillColor:MAP_KINDS[it.k][1], fillOpacity:.95}).addTo(MAP.layer)
       .bindPopup(`<b>${esc(it.t)}</b>${it.s?`<br><span style="color:#a1a1a6">${esc(it.s)}</span>`:""}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.q)}" target="_blank" rel="noopener">Google Maps</a>&emsp;<a href="#" data-act="edit" data-sec="${esc(it.sec)}" data-id="${esc(it.id)}">Edit</a>`); });
-  if (!MAP.userMoved && pts.length) MAP.map.fitBounds(pts, {padding:[30,30], maxZoom:12});
+  if (!MAP.userMoved && pts.length) MAP.map.fitBounds(pts, {padding:[32,32], maxZoom:12});
 }
 async function mountMap(){
   const el = document.getElementById("map"); if (!el || el.dataset.ready) return; el.dataset.ready = "1";
@@ -2858,7 +2926,7 @@ function worldRouteHtml(){
     ${undated.length?`<h3 class="wr-sub">Been before</h3><div class="list">${undated.map(row).join("")}</div>`:""}`;
 }
 // Room the floating card and the tab bar take, so fitting the map keeps places clear of them
-function wPad(){ const c = document.getElementById("wcard"), top = c && !WORLD.open ? Math.min(c.getBoundingClientRect().bottom, 300) + 14 : 250; return {paddingTopLeft:[20, top], paddingBottomRight:[20, 120]}; }
+function wPad(){ const c = document.getElementById("wcard"), top = c && !WORLD.open ? Math.min(c.getBoundingClientRect().bottom, 300) + 16 : 248; return {paddingTopLeft:[24, top], paddingBottomRight:[24, 120]}; }
 function wFit(pts, maxZoom){ if (!WORLD.map) return; const b = pts && pts.length ? window.L.latLngBounds(pts) : null; if (b) WORLD.map.fitBounds(b, Object.assign({maxZoom: maxZoom||5}, wPad())); else WORLD.map.setView([45,10], 3); }
 function wLocate(){
   if (!WORLD.map) return;
@@ -3095,7 +3163,7 @@ function stayView(id){
   const q = st.address ? [st.address, city && !st.address.toLowerCase().includes(city.toLowerCase()) ? city : "", cc && ccName(cc)].filter(Boolean).join(", ") : [st.name, city, cc && ccName(cc)].filter(Boolean).join(", ");
   const ll = placeLL(q);
   return `<div class="row between"><button class="btn ghost sm" data-act="stay" data-id="">‹ ${tr && ui.openTrip ? esc(tr.name) : "All trips"}</button><button class="btn sm" data-act="edit" data-sec="stays" data-id="${esc(id)}">Edit</button></div>
-    <div class="card stack"><div><h2 style="font-size:1.375rem">${esc(st.name)}</h2><div class="muted small">${esc([st.kind, city].filter(Boolean).join(", "))}</div></div>
+    <div class="card stack"><div><h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">${esc(st.name)}</h2><div class="muted small">${esc([st.kind, city].filter(Boolean).join(", "))}</div></div>
       <div class="grid2"><div><div class="label">Check-in</div><div>${esc(fmtDW(st.checkin))}</div></div><div><div class="label">Check-out</div><div>${esc(fmtDW(st.checkout))}, ${n} night${n===1?"":"s"}</div></div>
       ${st.ref?`<div><div class="label">Booking ref</div><div class="mono">${esc(st.ref)}</div></div>`:""}${st.price?`<div><div class="label">Price</div><div class="num">${money(st.price, st.cur, 0)} ${st.paid?'<span class="tag good">Paid</span>':'<span class="tag bad">To pay</span>'}</div></div>`:""}</div>
       ${st.address?`<div class="small">${esc(st.address)}</div>`:""}${st.note?`<div class="small muted">${esc(st.note)}</div>`:""}
@@ -3540,7 +3608,7 @@ function sharedDetail(id){
   if (seg!=="plan") body = shMoney(id);
   const whoami = me && members.some(m=>sameName(m,me)) ? "" : `<div class="banner"><span>Which one is you?</span><span class="row">${members.map(m=>`<button class="chip" data-act="iam" data-n="${esc(m)}">${esc(m)}</button>`).join("")}<button class="chip" data-act="addMe">I'm not listed</button></span></div>`;
   const withH = `<div class="trip-with">${esc([tr.dest, members.join(", ")].filter(Boolean).join(", "))}</div>`;
-  const hero = tr.start && tr.end ? tripHero(tr, withH) : `<section class="trip-hero" data-vt="detail">${withH}</section>`;
+  const hero = tr.start && tr.end ? tripHero(tr, withH) : heroShell("trip-hero", tripPlace(tr), withH, ' data-vt="detail"');
   return tripTop(tr.name, "shOpen", true) + hero + whoami + segH + body;
 }
 function shRef(sec, tid, id){
@@ -4115,12 +4183,14 @@ function render(){
   const gated = !DEMO.on && !["in","local","offline"].includes(AUTH.state) && !(AUTH.state==="loading" && localOwner());
   document.querySelector("nav.tabs").hidden = gated;
   paintDemo();
+  document.getElementById("app").classList.remove("has-hero");
   if (gated){ document.getElementById("fabSlot").innerHTML = ""; document.getElementById("app").innerHTML = viewGate(); return; }
   if (!DEMO.on && AUTH.state==="in" && AUTH.unameLoaded && !AUTH.username){ document.querySelector("nav.tabs").hidden = true; document.getElementById("fabSlot").innerHTML = ""; document.getElementById("app").innerHTML = viewPickName(); paintName(); return; }
   if (needsSetup()){ const nv = document.querySelector("nav.tabs"); nv.hidden = true; document.getElementById("fabSlot").innerHTML = ""; const app = SC(), fid = document.activeElement && document.activeElement.id, cur = SETUP.cur===SETUP.step;
     app.innerHTML = viewSetup(); SETUP.cur = SETUP.step; app.scrollTop = 0; searchSelects(app);
     if (fid && cur){ const n = document.getElementById(fid); if (n) n.focus({preventScroll:true}); }
     SCROLL.key = null; return; }
+  document.body.dataset.tab = ui.tab;
   renderTabs();
   const v = {home:viewHome, money:viewMoney, travel:viewTravel, school:viewSchool, more:viewMore}[ui.tab] || viewHome;
   const app = SC(), key = viewKey(), was = SCROLL.key;
@@ -4134,6 +4204,9 @@ function render(){
   if (foId && was===key){ const n = document.getElementById(foId); if (n){ n.focus({preventScroll:true}); try { n.setSelectionRange(sel[0], sel[1]); } catch(e){} } }
   // Each screen keeps where it was scrolled to. New data on the same screen never moves it.
   if (was!==key){ app.scrollTop = SCROLL.mem[key] || 0; SCROLL.key = key; }
+  app.classList.toggle("has-hero", !!app.querySelector(".photo-hero"));
+  { const tb = document.getElementById("topbar"); if (tb) tb.classList.toggle("stuck", app.scrollTop>4); }
+  paintHeroes();
   if (ui.tab==="more" && ui.more==="map") mountMap();
   if (ui.tab==="travel" && ui.travelSeg==="world") mountWorld();
   { const mc = app.querySelector(".scal-m.on"), row = mc && mc.parentElement; if (row) row.scrollLeft = mc.offsetLeft - (row.clientWidth - mc.offsetWidth)/2; }
